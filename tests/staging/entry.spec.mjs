@@ -7,19 +7,25 @@ const access = local ? {} : {
   'CF-Access-Client-Id': process.env.CI_ACCESS_ID,
   'CF-Access-Client-Secret': process.env.CI_ACCESS_SECRET,
 };
-test.use({baseURL: local ? 'http://127.0.0.1:4173' : staging, extraHTTPHeaders: {}});
+const site = local ? 'http://127.0.0.1:4173' : staging;
+test.use({baseURL: site, extraHTTPHeaders: {}});
 test.beforeEach(async ({page}) => {
   if (local) {
     await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
     const {connectLocal} = await import('../e2e/connect-local.ts');
     await connectLocal(page);
-    return;
   }
   // Tylko własna domena. Turnstile ani cel przekierowania nie mogą dostać nagłówków Access.
-  await page.route(url => url.origin === staging, async route => {
+  await page.route(url => url.origin === site && !url.pathname.startsWith('/assets/'), async route => {
     const response = await route.fetch({maxRedirects: 0, headers: access});
     await route.fulfill({response});
   });
+});
+
+// Prefetch i ikony mogą jeszcze czekać na odpowiedź przy końcu testu.
+// Najpierw domknij rozpoczęte przechwycenia, dopiero potem zwolnij kontekst.
+test.afterEach(async ({page}) => {
+  await page.unrouteAll({behavior: 'wait'});
 });
 
 const open = 'Przejdź do aplikacji';

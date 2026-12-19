@@ -324,3 +324,5 @@ Utworzono [rejestr decyzji](decyzje/README.md) oraz [kryteria etapu 0](etapy/00-
 ### 2026-12-19 · przekierowanie dawnego adresu
 
 Playwright obsługuje przechwycenie pierwszego żądania w łańcuchu przekierowań. Próba sprawdza kod i dokładny adres docelowy przed jego otwarciem w przeglądarce. Oryginalny test lokalny zachowuje przejście przeglądarki przez cały łańcuch.
+
+Próba dawnego adresu przeszła na stagingu. W próbie zmiany języka Playwright zwolnił odpowiedź podczas kończenia obsługi żądań. Dodano oczekiwanie na zakończenie ich obsługi i ten sam przebieg lokalnie. Siedem scenariuszy przeszło po osiem razy.

@@ -196,3 +196,5 @@ Migracja `0011_proba_poczty.sql` dodaje automatyczne wykluczenie panelu i dwie f
 W projekcie „strona” scenariusz „Podłącz” wymaga działającego API. Kody pokazowe rozstrzyga na stagingu serwer, wyłącznie w lokalnych próbach `tests/e2e/connect-local.ts`. Pozostałe scenariusze obejmują dokumenty, zmianę rozdziałów, odświeżenie, dawne linki, stronę 404 i powrót przeglądarką.
 
 Przekierowanie dawnej polityki prywatności na stagingu jest sprawdzane w dwóch krokach. Żądanie z językiem polskim kończy się na pierwszej odpowiedzi 302. Dopiero po sprawdzeniu względnego adresu docelowego Playwright otwiera go w przeglądarce i potwierdza treść dokumentu. Poświadczenia nie podążają za przekierowaniem.
+
+W obu środowiskach projekt strony czeka na zakończenie obsługi przechwyconych żądań przed zamknięciem kontekstu. Publiczne pliki `/assets/` pobiera sama przeglądarka. W próbie lokalnej mechanizm obsługi żądań strony działa bez poświadczeń.
