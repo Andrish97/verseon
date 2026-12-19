@@ -3,21 +3,11 @@
 // 111111 ekran i 222222 pilot, 10 nieudanych prób, potem rate_limited. CAPTCHA po łącznym limicie: kod 999999.
 import {devices, expect, test} from '@playwright/test';
 
+import {connectLocal} from './connect-local';
+
 test.beforeEach(async ({page}) => {
   await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
-  let fails = 0;
-  const demo: Record<string, {type: string; label: string}> = {'111111': {type: 'output', label: 'Demo · Wyjście 1'}, '222222': {type: 'remote', label: 'Demo · Pilot'}};
-  await page.route(url => url.pathname === '/functions/v1/connect/resolve', async route => {
-    const {code, captcha_token} = route.request().postDataJSON() as {code: string; captcha_token?: string};
-    const reply = (status: number, body: unknown) => route.fulfill({status, contentType: 'application/json', body: JSON.stringify(body),
-      headers: {'Access-Control-Allow-Origin': route.request().headers().origin ?? '*', 'Access-Control-Allow-Credentials': 'true'}});
-    if (fails >= 10) return reply(429, {ok: false, error: 'rate_limited'});
-    if (code === '999999' && !captcha_token) return reply(400, {ok: false, error: 'captcha_required'});
-    const hit = demo[code];
-    if (hit) return reply(200, {ok: true, ...hit, owner: 'demo', key: 'demo-' + code});
-    fails++;
-    return reply(404, {ok: false, error: 'not_found'});
-  });
+  await connectLocal(page);
 });
 
 test('kod z pola: zły format, nieznany kod, a poprawny po potwierdzeniu podłącza pilota', async ({page}) => {

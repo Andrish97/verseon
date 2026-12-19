@@ -3,6 +3,10 @@
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
 
+## 2026-12-19 · dokumenty, nawigacja i kody urządzeń
+
+Scenariusze przechodzą przez rozdziały dokumentów i nieznany adres, anulują podłączanie pilota, ponawiają je i sprawdzają, czy odświeżenie linku ekranu nie powtarza operacji. Po anulowaniu próba czeka na zamknięcie okna, zanim ponownie wybierze „Podłącz”.
+
 ## 2026-12-19 · próba dostarczenia poczty
 
 Migracja 0011 dodaje wykluczenie adresu prób i wiąże odbiór z rezerwacją u wybranego dostawcy. Poprzednie migracje pozostają bez zmian. Rzeczywiste doręczenie wymaga osobnego sprawdzenia.

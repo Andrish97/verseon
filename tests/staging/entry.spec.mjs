@@ -5,7 +5,12 @@ const staging = 'https://test.verseon.app';
 const local = !process.env.VERSEON_STAGING_REQUIRED && !configured;
 test.use({baseURL: local ? 'http://127.0.0.1:4173' : staging, extraHTTPHeaders: {}});
 test.beforeEach(async ({page}) => {
-  if (local) return;
+  if (local) {
+    await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
+    const {connectLocal} = await import('../e2e/connect-local.ts');
+    await connectLocal(page);
+    return;
+  }
   // Tylko własna domena. Turnstile ani cel przekierowania nie mogą dostać nagłówków Access.
   await page.route(url => url.origin === staging, async route => {
     const response = await route.fetch({maxRedirects: 0, headers: {
@@ -20,6 +25,35 @@ const open = 'Przejdź do aplikacji';
 const login = 'Nazwa użytkownika lub e-mail';
 test.describe('telefon', () => {
   test.use({isMobile: true, hasTouch: true, contextOptions: {screen: {width: 375, height: 812}}, viewport: {width: 375, height: 812}});
+  test('kod pilota i link ekranu po anulowaniu i odświeżeniu', async ({page}) => {
+    await page.goto('/pl/');
+    await page.getByRole('link', {name: 'Podłącz urządzenie'}).tap();
+    const code = page.getByLabel('Kod z aplikacji');
+    const submit = page.getByRole('button', {name: 'Podłącz', exact: true});
+    await code.fill('12');
+    await submit.tap();
+    await expect(page.getByText('Wpisz 6 cyfr kodu.')).toBeVisible();
+    await code.fill('222222');
+    await submit.tap();
+    const pilot = page.getByRole('dialog', {name: 'Pilot'});
+    await expect(pilot).toContainText('Demo · Pilot');
+    await pilot.getByRole('button', {name: 'Anuluj'}).tap();
+    await expect(pilot).toHaveCount(0);
+    await expect(code).toHaveValue('222222');
+    await submit.tap();
+    await pilot.getByRole('button', {name: 'Podłącz'}).tap();
+    await expect(page.getByRole('heading', {name: 'Połączono: Pilot'})).toBeVisible();
+    await page.getByRole('button', {name: 'Podłącz inne urządzenie'}).tap();
+    await expect(code).toHaveValue('');
+    await page.goto('/pl/connect/?k=111111');
+    const screen = page.getByRole('dialog', {name: 'Ekran'});
+    await expect(screen).toContainText('Demo · Wyjście 1');
+    await expect(page).toHaveURL(/\/pl\/connect\/$/);
+    await page.reload();
+    await expect(code).toHaveValue('');
+    await expect(screen).toHaveCount(0);
+  });
+
   test('motyw, zmiana języka i Podłącz bez logowania', async ({page}) => {
     await page.goto('/pl/');
     await page.getByRole('button', {name: /^Motyw/}).tap();
@@ -67,3 +101,30 @@ for (const [platform, userAgent] of [
     });
   });
 }
+
+test('dokumenty zachowują rozdział po odświeżeniu i pozwalają wrócić na początek', async ({page}) => {
+  await page.goto('/pl/');
+  await page.getByRole('link', {name: 'Instrukcja', exact: true}).click();
+  await expect(page.getByRole('heading', {name: '1. Pierwsze kroki'})).toBeVisible();
+  await page.getByText('Prywatność', {exact: true}).click();
+  await page.getByRole('button', {name: '2. Administrator danych', exact: true}).click();
+  await page.reload();
+  await expect(page.getByRole('heading', {name: '2. Administrator danych'})).toBeVisible();
+  await page.getByRole('button', {name: /Następny.*Zakres danych/}).click();
+  await expect(page.getByRole('heading', {name: '3. Zakres danych'})).toBeVisible();
+  await page.getByText('Regulamin', {exact: true}).click();
+  await expect(page.getByRole('heading', {name: '1. Postanowienia ogólne'})).toBeVisible();
+  await page.getByText('Strona główna', {exact: true}).click();
+  await expect(page.getByRole('heading', {name: 'Prezentacje podczas nabożeństw'})).toBeVisible();
+});
+
+test('dawny i nieznany adres oraz Wstecz', async ({page}) => {
+  await page.goto('/polityka-prywatnosci');
+  await expect(page.getByRole('heading', {name: '1. Informacje ogólne'})).toBeVisible();
+  await page.goto('/pl/nieznany-adres/');
+  await expect(page.getByRole('heading', {name: 'Strona nie istnieje'})).toBeVisible();
+  await page.getByRole('main').getByRole('link', {name: 'Strona główna'}).click();
+  await expect(page.getByRole('heading', {name: 'Prezentacje podczas nabożeństw'})).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', {name: 'Strona nie istnieje'})).toBeVisible();
+});

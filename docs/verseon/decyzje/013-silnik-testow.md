@@ -28,3 +28,7 @@ Katalog (`tests/scenariusze.md`) wskazuje również brakujące próby. Kontrolę
 ## 2026-12-19 · próby poczty
 
 Próba wymaga potwierdzenia nadania i odbioru tej samej wiadomości. Każdy aktywny dostawca jest sprawdzany oddzielnie. Przejście do zapasowego mogłoby zamaskować awarię. Próby podlegają zwykłym limitom i nie wywołują powiadomień panelu. Wiadomość o podobnym temacie bez pasującego identyfikatora pozostaje zwykłym mailem.
+
+### Zależności prób strony
+
+Próba strony „Podłącz” obejmuje funkcję rozstrzygającą kod, więc wybór samej strony wymaga uruchomienia stosu stagingu. W drugą stronę zmiana funkcji rozstrzygającej kod wymaga ponownego sprawdzenia strony. Potwierdzenie typu urządzenia nie jest dowodem działania transmisji obrazu ani sterowania.
