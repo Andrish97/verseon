@@ -198,3 +198,5 @@ W projekcie „strona” scenariusz „Podłącz” wymaga działającego API. K
 Przekierowanie dawnej polityki prywatności na stagingu jest sprawdzane w dwóch krokach. Żądanie z językiem polskim kończy się na pierwszej odpowiedzi 302. Dopiero po sprawdzeniu względnego adresu docelowego Playwright otwiera go w przeglądarce i potwierdza treść dokumentu. Poświadczenia nie podążają za przekierowaniem.
 
 W obu środowiskach projekt strony czeka na zakończenie obsługi przechwyconych żądań przed zamknięciem kontekstu. Publiczne pliki `/assets/` pobiera sama przeglądarka. W próbie lokalnej mechanizm obsługi żądań strony działa bez poświadczeń.
+
+Scenariusz konta w projekcie „strona” używa osobnego adresu i nazwy na każdą próbę. Playwright włącza oficjalny klucz testowy tylko w widżecie tej karty. Proces testu przekazuje po jednym żądaniu rejestracji, logowania nazwą i logowania adresem do chronionej trasy CI. Wymaga zgodności konta, pochodzenia i tokenu testowego. Sesję zapisuje aplikacja po odpowiedzi serwera. Odczyt profilu i wylogowanie przechodzą zwykłą drogą. Lokalnie te same formularze obsługuje atrapa z tests/e2e/account-local.ts.

@@ -7,7 +7,7 @@ Stan na 2026-12-19. „Brak” oznacza brak pełnej próby oczami użytkownika n
 | Telefon na stronie | Zmień motyw i język, odśwież, otwórz Podłącz | Bezpośredni adres logowania i aplikacji, wąski ekran | Emulacja na stagingu w [wejściu](staging/entry.spec.mjs), brak fizycznego telefonu |
 | Tablet i komputer | Przejdź do aplikacji bez sesji, wpisz nazwę w logowaniu | Zwęż i poszerz okno, tablet w pionie, klawiatura | [Wejście](staging/entry.spec.mjs), klawiatura tylko [lokalnie](e2e/account.spec.ts) |
 | Dokumentacja i nawigacja | Otwórz instrukcję, rozdział, regulamin, politykę, wróć | Dawny adres, nieznana strona, Wstecz | [Strona na stagingu](staging/entry.spec.mjs) i [lokalnie](e2e/routes.spec.ts) |
-| Konto | Zarejestruj, odbierz mail, zaloguj nazwą i adresem, wyloguj | Zajęta nazwa, złe hasło, podwójne wysłanie, przerwany widżet | Brak pełnego UI, [API i skrzynka](staging/accounts.test.mjs) |
+| Konto | Zarejestruj, odbierz mail, zaloguj nazwą i adresem, wyloguj | Zajęta nazwa, złe hasło, podwójne wysłanie, przerwany widżet | [Formularze](staging/account.spec.mjs) obejmują rejestrację z rozbieżnymi hasłami, profil, wylogowanie i oba loginy. Osobno [API i skrzynka](staging/accounts.test.mjs) |
 | Odzyskanie i ustawienia konta | Zresetuj hasło, zmień e-mail, potwierdź i usuń konto | Powtórny link, wygaśnięcie, odświeżenie w połowie | Brak UI, [API i skrzynka](staging/accounts.test.mjs) |
 | Jedna sesja | Otwórz drugą kartę, potem zaloguj drugi komputer i przejmij konto | Zamknięcie karty, offline, stara sesja na telefonie | Brak, [lokalnie](e2e/account.spec.ts) |
 | Kontakt i wsparcie | Wyślij zgłoszenie, odbierz numer, sprawdź dostępność wsparcia | Długi temat i treść, wyłączony dostawca, anulowanie | Brak pełnego UI, zgłoszenie panelu tworzy API |

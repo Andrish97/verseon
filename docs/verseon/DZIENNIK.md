@@ -3,6 +3,10 @@
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
 
+## 2026-12-19 · rejestracja i logowanie przez formularze
+
+Dodano próbę konta od strony głównej do wylogowania. Po rejestracji i każdym z dwóch logowań test sprawdza widoczną nazwę oraz adres. Wspólna obsługa żądań strony w Playwright obejmuje też próby dokumentów i urządzeń.
+
 ## 2026-12-19 · dokumenty, nawigacja i kody urządzeń
 
 Scenariusze przechodzą przez rozdziały dokumentów i nieznany adres, anulują podłączanie pilota, ponawiają je i sprawdzają, czy odświeżenie linku ekranu nie powtarza operacji. Po anulowaniu próba czeka na zamknięcie okna, zanim ponownie wybierze „Podłącz”.

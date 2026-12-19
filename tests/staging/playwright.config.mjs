@@ -10,7 +10,7 @@ export default defineConfig({
       baseURL: process.env.STAGING_ADMIN || 'https://admin-test.verseon.app',
       extraHTTPHeaders: id && secret ? {'CF-Access-Client-Id': id, 'CF-Access-Client-Secret': secret} : {},
     }},
-    {name: 'strona', testMatch: 'entry.spec.mjs'},
+    {name: 'strona', testMatch: ['entry.spec.mjs', 'account.spec.mjs']},
   ],
   outputDir: 'test-results',
   timeout: 120_000,

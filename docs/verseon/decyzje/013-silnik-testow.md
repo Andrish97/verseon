@@ -32,3 +32,7 @@ Próba wymaga potwierdzenia nadania i odbioru tej samej wiadomości. Każdy akty
 ### Zależności prób strony
 
 Próba strony „Podłącz” obejmuje funkcję rozstrzygającą kod, więc wybór samej strony wymaga uruchomienia stosu stagingu. W drugą stronę zmiana funkcji rozstrzygającej kod wymaga ponownego sprawdzenia strony. Potwierdzenie typu urządzenia nie jest dowodem działania transmisji obrazu ani sterowania. Przy przekierowaniach na chronionej stronie poświadczenia pozostają ograniczone do zweryfikowanego hosta.
+
+### 2026-12-19 · Formularze konta
+
+Test rejestracji i logowania korzysta z widocznych etykiet oraz z danych profilu po wejściu. Klucz testowy Turnstile jest ustawiany przez Playwright poza kodem aplikacji. Uprawnienie do każdej z trzech czynności zużywa proces testu. Access ogranicza dostęp do przebiegu, osobna jednorazowa autoryzacja po stronie serwera pozostaje do wykonania. Zrzuty, wideo i ślady dla tego scenariusza są wyłączone.

@@ -1,35 +1,6 @@
-import {expect, test} from '@playwright/test';
-import {configured} from './lib.mjs';
+import {expect} from '@playwright/test';
+import {access, login, open, test} from './site-fixture.mjs';
 
-const staging = 'https://test.verseon.app';
-const local = !process.env.VERSEON_STAGING_REQUIRED && !configured;
-const access = local ? {} : {
-  'CF-Access-Client-Id': process.env.CI_ACCESS_ID,
-  'CF-Access-Client-Secret': process.env.CI_ACCESS_SECRET,
-};
-const site = local ? 'http://127.0.0.1:4173' : staging;
-test.use({baseURL: site, extraHTTPHeaders: {}});
-test.beforeEach(async ({page}) => {
-  if (local) {
-    await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
-    const {connectLocal} = await import('../e2e/connect-local.ts');
-    await connectLocal(page);
-  }
-  // Tylko własna domena. Turnstile ani cel przekierowania nie mogą dostać nagłówków Access.
-  await page.route(url => url.origin === site && !url.pathname.startsWith('/assets/'), async route => {
-    const response = await route.fetch({maxRedirects: 0, headers: access});
-    await route.fulfill({response});
-  });
-});
-
-// Prefetch i ikony mogą jeszcze czekać na odpowiedź przy końcu testu.
-// Najpierw domknij rozpoczęte przechwycenia, dopiero potem zwolnij kontekst.
-test.afterEach(async ({page}) => {
-  await page.unrouteAll({behavior: 'wait'});
-});
-
-const open = 'Przejdź do aplikacji';
-const login = 'Nazwa użytkownika lub e-mail';
 test.describe('telefon', () => {
   test.use({isMobile: true, hasTouch: true, contextOptions: {screen: {width: 375, height: 812}}, viewport: {width: 375, height: 812}});
   test('kod pilota i link ekranu po anulowaniu i odświeżeniu', async ({page}) => {
