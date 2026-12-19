@@ -5,7 +5,7 @@
 
 ## 2026-12-19 · rejestracja i logowanie przez formularze
 
-Dodano próbę konta od strony głównej do wylogowania. Po rejestracji i każdym z dwóch logowań test sprawdza widoczną nazwę oraz adres. Wspólna obsługa żądań strony w Playwright obejmuje też próby dokumentów i urządzeń.
+Dodano próbę konta od strony głównej do wylogowania. Po rejestracji i każdym z dwóch logowań test sprawdza widoczną nazwę oraz adres. Wspólna obsługa żądań strony w Playwright obejmuje też próby dokumentów i urządzeń. W próbie z oficjalnym skryptem Cloudflare zdarzenie załadowania przechwycono na dokumencie przed inicjalizacją widżetu.
 
 ## 2026-12-19 · dokumenty, nawigacja i kody urządzeń
 

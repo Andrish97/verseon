@@ -1,4 +1,4 @@
-/* global window, location */
+/* global document, window, location */
 import {randomBytes} from 'node:crypto';
 import {TURNSTILE_TEST_SITEKEY} from '../../packages/core/src/index.ts';
 import {expect} from '@playwright/test';
@@ -19,8 +19,8 @@ test('rejestracja, wylogowanie i powrót nazwą oraz adresem', async ({page}) =>
     // Oficjalny klucz testowy tylko w tej karcie. Skrypt i widżet dostarcza Cloudflare.
     await page.addInitScript(key => {
       if (location.origin !== 'https://test.verseon.app') return;
-      window.addEventListener('load', event => {
-        if (!event.target.src?.startsWith('https://challenges.cloudflare.com/turnstile/')) return;
+      document.addEventListener('load', event => {
+        if (!event.target?.src?.startsWith('https://challenges.cloudflare.com/turnstile/')) return;
         const widget = window.turnstile;
         const render = widget.render.bind(widget);
         widget.render = (element, options) => render(element, {...options, sitekey: key});
