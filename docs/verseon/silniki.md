@@ -194,3 +194,5 @@ Scenariusze wejścia z katalogu (`tests/scenariusze.md`) uruchamia `npx playwrig
 Migracja `0011_proba_poczty.sql` dodaje automatyczne wykluczenie panelu i dwie funkcje dostępne tylko dla roli serwisowej. `mailtest_begin` rezerwuje jedną pozycję z dziennego limitu aktywnego dostawcy i tworzy losowy identyfikator. `mailtest_receive` potwierdza istniejącą próbę do 20 minut od rozpoczęcia. Ponowienie w tym czasie jest idempotentne. Brak identyfikatora w rejestrze oznacza zwykłą wiadomość.
 
 W projekcie „strona” scenariusz „Podłącz” wymaga działającego API. Kody pokazowe rozstrzyga na stagingu serwer, wyłącznie w lokalnych próbach `tests/e2e/connect-local.ts`. Pozostałe scenariusze obejmują dokumenty, zmianę rozdziałów, odświeżenie, dawne linki, stronę 404 i powrót przeglądarką.
+
+Przekierowanie dawnej polityki prywatności na stagingu jest sprawdzane w dwóch krokach. Żądanie z językiem polskim kończy się na pierwszej odpowiedzi 302. Dopiero po sprawdzeniu względnego adresu docelowego Playwright otwiera go w przeglądarce i potwierdza treść dokumentu. Poświadczenia nie podążają za przekierowaniem.

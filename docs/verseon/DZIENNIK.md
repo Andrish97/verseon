@@ -320,3 +320,7 @@ Przejrzano obsługę poczty przychodzącej i rozdzielono ją od wysyłek z formu
 ## 2026-12-15 · VO-003–006 · ustalenia startowe
 
 Utworzono [rejestr decyzji](decyzje/README.md) oraz [kryteria etapu 0](etapy/00-przejscie.md) na podstawie specyfikacji 1.6 i rozstrzygnięć właściciela. Wyróżniono zadanie profilu wsparcia po zmianach nazw. Nie wybrano technologii desktopowej.
+
+### 2026-12-19 · przekierowanie dawnego adresu
+
+Playwright obsługuje przechwycenie pierwszego żądania w łańcuchu przekierowań. Próba sprawdza kod i dokładny adres docelowy przed jego otwarciem w przeglądarce. Oryginalny test lokalny zachowuje przejście przeglądarki przez cały łańcuch.

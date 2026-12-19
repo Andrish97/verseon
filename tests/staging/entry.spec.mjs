@@ -3,6 +3,10 @@ import {configured} from './lib.mjs';
 
 const staging = 'https://test.verseon.app';
 const local = !process.env.VERSEON_STAGING_REQUIRED && !configured;
+const access = local ? {} : {
+  'CF-Access-Client-Id': process.env.CI_ACCESS_ID,
+  'CF-Access-Client-Secret': process.env.CI_ACCESS_SECRET,
+};
 test.use({baseURL: local ? 'http://127.0.0.1:4173' : staging, extraHTTPHeaders: {}});
 test.beforeEach(async ({page}) => {
   if (local) {
@@ -13,10 +17,7 @@ test.beforeEach(async ({page}) => {
   }
   // Tylko własna domena. Turnstile ani cel przekierowania nie mogą dostać nagłówków Access.
   await page.route(url => url.origin === staging, async route => {
-    const response = await route.fetch({maxRedirects: 0, headers: {
-      'CF-Access-Client-Id': process.env.CI_ACCESS_ID,
-      'CF-Access-Client-Secret': process.env.CI_ACCESS_SECRET,
-    }});
+    const response = await route.fetch({maxRedirects: 0, headers: access});
     await route.fulfill({response});
   });
 });
@@ -119,7 +120,15 @@ test('dokumenty zachowują rozdział po odświeżeniu i pozwalają wrócić na p
 });
 
 test('dawny i nieznany adres oraz Wstecz', async ({page}) => {
-  await page.goto('/polityka-prywatnosci');
+  // Playwright wywołuje route tylko dla pierwszego adresu w łańcuchu przekierowań.
+  // Odczytujemy odpowiedź bez podążania za nią. Przeglądarka otwiera wyłącznie sprawdzony cel.
+  const redirect = await page.request.get('/polityka-prywatnosci', {
+    maxRedirects: 0, headers: {...access, 'Accept-Language': 'pl-PL,pl;q=0.9'},
+  });
+  expect(redirect.status()).toBe(302);
+  const target = redirect.headers().location;
+  expect(target).toBe('/pl/privacy/');
+  await page.goto(target);
   await expect(page.getByRole('heading', {name: '1. Informacje ogólne'})).toBeVisible();
   await page.goto('/pl/nieznany-adres/');
   await expect(page.getByRole('heading', {name: 'Strona nie istnieje'})).toBeVisible();
