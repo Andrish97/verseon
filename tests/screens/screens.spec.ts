@@ -18,10 +18,17 @@ for (const scene of scenes) {
           await scene.before?.(page);
           if (scene.session) await page.addInitScript(() => localStorage.setItem('verseon.session', JSON.stringify({access_token: 'at', refresh_token: 'rt', expires_at: 4102444800})));
           await page.goto(scene.path + (scene.path.includes('?') ? '&' : '?') + `lang=${lang}`);
-          await page.locator('.brand').waitFor();
-          await scene.prepare?.(page);
+          const blocked = device === 'phone' && (scene.session || scene.id === 'login');
+          await (blocked ? page.getByTestId('window-guard') : scene.session ? page.getByTestId('app-topbar') : page.locator('.brand')).waitFor();
+          if (!blocked) await scene.prepare?.(page);
           await page.evaluate(() => document.fonts.ready);
-          await page.screenshot({path: `${out}/${scene.id}/${lang}-${device}.png`, fullPage: true, animations: 'disabled'});
+          // fullPage w Chromium podczas zrzutu długiej strony zmienia pointer: coarse
+          // na fine. Rozszerzamy tylko wysokość, zachowując szerokość i dotyk telefonu.
+          if (device === 'phone' && !scene.session) {
+            const height = await page.evaluate(() => document.documentElement.scrollHeight);
+            if (height > DEVICES.phone.viewport.height) await page.setViewportSize({width: DEVICES.phone.viewport.width, height});
+          }
+          await page.screenshot({path: `${out}/${scene.id}/${lang}-${device}.png`, fullPage: device === 'desktop', animations: 'disabled'});
         });
       }
     });

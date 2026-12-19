@@ -182,3 +182,7 @@ Instrukcja operacji serwera i Cloudflare leży w prywatnym repozytorium serwera.
 - **desktop** — Ubuntu, Windows i macOS: build, smoke z buildu, `--dir` i smoke spakowanej aplikacji.
 
 Publiczne CI nie publikuje instalatorów.
+
+### Urządzenie i klawiatura (ADR-014)
+
+Profil w `packages/shared-ui/src/device.ts` rozpoznaje telefon według dotyku, krótszego boku ekranu i danych przeglądarki. Rozmiar okna służy do sprawdzania dostępnego miejsca. Jak w Familijnej, `keyboard.ts` uwzględnia widoczny obszar i opóźnia zakończenie obsługi klawiatury po utracie fokusu. Na Androidzie przewija pole ponad klawiaturę, na iOS korzysta z zachowania systemu. Testy paska sprawdzają miejsce na systemowe kontrolki po zmianie rozmiaru okna. Galeria na telefonie zwiększa wysokość widoku do rozmiaru strony, bo zrzut całej strony w Chromium potrafi zmienić wykrywany rodzaj wskaźnika.

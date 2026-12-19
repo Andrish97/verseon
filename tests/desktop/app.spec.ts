@@ -1,4 +1,4 @@
-import {test, expect, _electron as electron, type ElectronApplication} from '@playwright/test';
+import {test, expect, _electron as electron, type ElectronApplication, type Page} from '@playwright/test';
 import {existsSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {createServer, type Server} from 'node:http';
 import type {AddressInfo} from 'node:net';
@@ -53,6 +53,20 @@ test.afterAll(async () => {
   rmSync(userData, {recursive: true, force: true});
 });
 
+// Obszar przycisków systemowych nie może zasłaniać kontrolek ani tytułu.
+async function checkTitleBar(page: Page) {
+  await expect.poll(() => page.locator('.app-topbar').evaluate(bar => {
+    const mac = document.documentElement.dataset.desktop === 'darwin';
+    const overlay = (navigator as Navigator & {windowControlsOverlay?: {getTitlebarAreaRect(): DOMRect}}).windowControlsOverlay;
+    const edge = mac ? innerWidth : overlay?.getTitlebarAreaRect().right;
+    if (!edge || (!mac && edge >= innerWidth)) return false;
+    return [...bar.querySelectorAll('button, .topbar-title, .badge, .toggle-item')].every(item => {
+      const r = item.getBoundingClientRect();
+      return !r.width || (r.left >= (mac ? 80 : 0) && r.right <= edge);
+    });
+  })).toBe(true);
+}
+
 test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   const win = await app.firstWindow();
   // Na macOS nazwa jest w systemowym pasku menu, a pasek aplikacji nie pokazuje znaku (ADR-014).
@@ -67,7 +81,17 @@ test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   });
   expect(prefs).toEqual({contextIsolation: true, sandbox: true, nodeIntegration: false});
   expect(await win.evaluate(() => typeof (globalThis as {require?: unknown}).require)).toBe('undefined');
+  await checkTitleBar(win);
   await win.screenshot({path: 'tests/test-results/desktop-okno.png'});
+  const size = await app.evaluate(({BrowserWindow}) => {
+    const w = BrowserWindow.getAllWindows()[0]!;
+    const original = w.getSize();
+    w.setSize(980, 580);
+    return original;
+  });
+  await expect.poll(() => win.evaluate(() => innerWidth)).toBeLessThanOrEqual(980);
+  await checkTitleBar(win);
+  await app.evaluate(({BrowserWindow}, [w, h]) => BrowserWindow.getAllWindows()[0]!.setSize(w!, h!), size);
 });
 
 test('ustawienia, dokumenty i kontakt w natywnych oknach nad głównym (jedno okno na rodzaj)', async () => {
@@ -86,6 +110,7 @@ test('ustawienia, dokumenty i kontakt w natywnych oknach nad głównym (jedno ok
   // Kontakt też w natywnym oknie (systemowe przyciski i X), z przyciskami pod formularzem.
   const [contact] = await Promise.all([app.waitForEvent('window'), win.getByTestId('contact-link').click()]);
   await expect(contact.getByTestId('tool-window-contact').getByTestId('contact-send')).toBeVisible();
+  for (const tool of [settings, manual, contact]) await checkTitleBar(tool);
   await contact.screenshot({path: 'tests/test-results/desktop-kontakt.png'});
   const info = await app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows().map(w => ({parent: !!w.getParentWindow()})));
   expect(info.filter(w => w.parent)).toHaveLength(3);
@@ -148,6 +173,7 @@ test('logowanie w małym oknie: widok CAPTCHA bez mostu, token tylko w procesie 
   await settings.screenshot({path: 'tests/test-results/desktop-ustawienia.png'});
   const [login] = await Promise.all([app.waitForEvent('window', {predicate: p => p.url().includes('#/okno/login')}), settings.getByTestId('desktop-login-open').click()]);
   await expect(login.getByTestId('desktop-login')).toBeVisible();
+  await checkTitleBar(login);
   await expect(login.getByTestId('captcha-slot')).toHaveAttribute('data-ready', 'true');
   // Widok strony: bez mostu verseon, w miejscu pola pod formularzem; interfejs nie zna tokenu.
   const view = await app.evaluate(async ({webContents}) => {

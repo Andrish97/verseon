@@ -4,27 +4,29 @@
 // Ustawienia konta (po zalogowaniu): strzałka do aplikacji, język i motyw w sekcji „Wygląd”, bez stopki.
 // Logowanie i konto tylko na komputerze albo dużym tablecie (WindowGuard).
 import {useEffect, type ReactNode} from 'react';
-import {Icon, LangSwitcher, ThemeSwitcher, WindowGuard, useI18n} from '@verseon/shared-ui';
+import {Icon, LangSwitcher, ThemeSwitcher, WindowGuard, useDeviceProfile, useI18n} from '@verseon/shared-ui';
 import type {MessageKey} from '@verseon/i18n';
 import {PAGES} from '@verseon/core';
 import {currentPage, sitePath, useNav} from '../site/nav';
 import {navigate} from '../site/router';
 import {SiteFooter} from '../site/Site';
 
-/** Logowanie i strony z maili: okno od 900 px, bez wymogu wysokości (klawiatura ekranowa na tablecie). */
+/** Logowanie i strony z maili: komputer od 900 px, tablet od krótszego boku ekranu, bez wymogu wysokości (klawiatura ekranowa na tablecie). */
 export const AUTH_GUARD = {minWidth: 900, minHeight: 0};
 
 export function AuthShell({children, wide = false, testId, lang = true}: {children: ReactNode; wide?: boolean; testId?: string; lang?: boolean}) {
   const {t} = useI18n();
   const nav = useNav();
   const page = currentPage();
+  const profile = useDeviceProfile();
+  const loginRule = profile.formFactor === 'tablet' ? {minWidth: profile.screenShortSide, minHeight: 0} : AUTH_GUARD;
   useEffect(() => {
     document.body.classList.add('auth-body');
     return () => document.body.classList.remove('auth-body');
   }, []);
   const back = lang ? 'home' : 'app';
   return (
-    <WindowGuard rule={lang ? AUTH_GUARD : undefined} onBack={() => navigate(sitePath(back))}>
+    <WindowGuard rule={lang ? loginRule : undefined} onBack={() => navigate(sitePath(back))}>
       <div className="auth-corner auth-corner--left">
         <a className="btn sm" href={sitePath(back)} data-testid="auth-back"><Icon name="arrow-left" /><span>{t(lang ? 'auth.backHome' : 'nav.page.app')}</span></a>
       </div>

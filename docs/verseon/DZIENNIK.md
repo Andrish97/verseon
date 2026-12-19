@@ -3,6 +3,10 @@
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
 
+## 2026-12-19 · pasek, urządzenia i wejście do aplikacji
+
+Kroki 8a–8e z przekazania. Wyrównano przyciski i poprawiono listy na telefonie. Rozdzielono telefon, tablet i wąskie okno. Pasek aplikacji ponownie mierzy dostępne miejsce po zmianie obszaru systemowych przycisków. Lokalnie 49 testów e2e, 56 powtórzeń scenariuszy, 8 prób Electrona na Linuxie i 66 zrzutów w trzech językach. WebKit sprawdzony w emulacji. VO-022 · potwierdzono otwarcie widżetu logowania z zainstalowanej aplikacji Linux.
+
 ## 2026-12-19 · poczta: ZeptoMail pierwszy
 
 Klucze dostawców w jednym pliku `secrets/mail.env` na serwerze (repozytorium serwera), klucz ZeptoMail dodany przez właściciela i sprawdzony przez `check`. Migracja `0010_zeptomail_pierwszy.sql`: ZeptoMail pierwszy (1000 dziennie), Brevo zapasowy.

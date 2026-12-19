@@ -1,9 +1,10 @@
 import {lazy, Suspense, useEffect, type ComponentType} from 'react';
-import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, useDeviceAttributes} from '@verseon/shared-ui';
+import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, WindowGuard, useDeviceAttributes} from '@verseon/shared-ui';
 import type {PageId} from '@verseon/core';
 import {desktop} from './env';
-import {currentPage} from './site/nav';
-import {useLinkInterception, useLocationHref} from './site/router';
+import {signOut} from './account/api';
+import {currentPage, sitePath} from './site/nav';
+import {navigate, useLinkInterception, useLocationHref} from './site/router';
 
 // Podział kodu (wydajność, jak w poprzednim projekcie): strony publiczne, konto i aplikacja to osobne części paczki.
 // Wspólne moduły Vite pobiera równolegle (modulepreload), a po pokazaniu strony w tle pobieramy część,
@@ -71,9 +72,15 @@ export function App() {
 function Page() {
   useLocationHref();
   useLinkInterception();
-  useDeviceAttributes();
+  const profile = useDeviceAttributes();
+  const phone = !desktop() && profile.formFactor === 'phone';
   const page = currentPage();
-  usePrefetch(page);
+  usePrefetch(phone ? null : page);
+  useEffect(() => { if (phone) void signOut(true); }, [phone, page]);
+  // Nie montuj formularza, obsługi linku z poczty ani mechanizmu zajmowania konta pod blokadą.
+  if (phone && (page === 'app' || page === 'account' || page === 'login' || page === 'loginConfirm' || page === 'loginReset')) {
+    return <WindowGuard onBack={() => navigate(sitePath('home'), {replace: true})}>{null}</WindowGuard>;
+  }
   // Natywne okno desktopu (ustawienia, dokumenty, kontakt): ta sama paczka, widok z #/okno/<rodzaj>.
   if (desktop() && /^#\/okno\/(settings|manual|contact|login)$/.test(window.location.hash)) return <ToolWindowPage />;
   // Aplikacja desktopowa startuje z app://verseon/index.html: korzeń to od razu aplikacja.

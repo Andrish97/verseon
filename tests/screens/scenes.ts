@@ -33,6 +33,10 @@ const connectApi = async (page: import('@playwright/test').Page) => { await page
 
 export const SCENES: Scene[] = [
   {id: 'home', path: '/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/core/src/nav.ts', 'packages/shared-styles/', 'packages/i18n/']},
+  {id: 'theme', path: '/', sources: ['packages/shared-styles/', 'packages/shared-ui/src/select.tsx'],
+    prepare: async page => { await page.getByTestId('site-topbar').locator('.ui-select-btn').nth(0).click(); }},
+  {id: 'language', path: '/', sources: ['packages/shared-styles/', 'packages/shared-ui/src/select.tsx'],
+    prepare: async page => { await page.getByTestId('site-topbar').locator('.ui-select-btn').nth(1).click(); }},
   {id: 'manual', path: '/manual/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
   {id: 'privacy', path: '/privacy/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
   {id: 'terms', path: '/terms/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},

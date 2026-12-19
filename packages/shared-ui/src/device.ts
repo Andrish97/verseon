@@ -1,3 +1,4 @@
+import {editable} from './keyboard';
 // Profil urządzenia i kontrola rozmiaru okna. Typ urządzenia, orientacja i dostępny obszar to osobne cechy:
 // typ wynika z dotyku i krótszego boku ekranu, a to, czy widok się mieści, z bieżącego okna.
 export const PHONE_MAX_SHORT_SIDE = 700;
@@ -13,17 +14,18 @@ export interface DeviceProfile {
 }
 export interface Env {
   innerWidth: number; innerHeight: number; screen: {width: number; height: number};
-  coarse: boolean; hover: boolean; hasTouch: boolean; userAgent: string; editableFocused: boolean;
+  coarse: boolean; hover: boolean; hasTouch: boolean; userAgent: string; editableFocused: boolean; screenOrientation?: 'portrait' | 'landscape';
 }
 
 export function readEnv(): Env {
   const mm = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
-  const active = document.activeElement as HTMLElement | null;
+
   return {
     innerWidth: window.innerWidth, innerHeight: window.innerHeight, screen: {width: screen.width, height: screen.height},
     coarse: mm('(pointer: coarse)'), hover: mm('(hover: hover)'), hasTouch: navigator.maxTouchPoints > 0,
     userAgent: navigator.userAgent,
-    editableFocused: !!active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)),
+    editableFocused: editable(document.activeElement),
+    screenOrientation: screen.orientation?.type?.startsWith('landscape') || (!screen.orientation && screen.width > screen.height) ? 'landscape' : 'portrait',
   };
 }
 
@@ -31,11 +33,14 @@ export function deviceProfile(env: Env): DeviceProfile {
   // Laptop z ekranem dotykowym ma precyzyjny wskaźnik z najechaniem: to komputer.
   const touch = env.coarse && !env.hover;
   const isTv = /SmartTV|SMART-TV|Tizen|web0s|WebOS|HbbTV|BRAVIA|Android TV|GoogleTV|Roku/i.test(env.userAgent);
+  // Mały tablet z Androidem może mieć krótszy bok poniżej 700 px.
+  const tablet = /iPad/i.test(env.userAgent) || (/Android/i.test(env.userAgent) && !/Mobile/i.test(env.userAgent));
   const short = Math.min(env.screen.width, env.screen.height);
   const long = Math.max(env.screen.width, env.screen.height);
   return {
-    formFactor: isTv ? 'tv' : touch ? (short < PHONE_MAX_SHORT_SIDE ? 'phone' : 'tablet') : 'desktop',
-    touch, orientation: env.innerWidth >= env.innerHeight ? 'landscape' : 'portrait',
+    formFactor: isTv ? 'tv' : touch ? (!tablet && short < PHONE_MAX_SHORT_SIDE ? 'phone' : 'tablet') : 'desktop',
+    touch, orientation: touch && env.editableFocused && env.screenOrientation ? env.screenOrientation
+      : env.innerWidth >= env.innerHeight ? 'landscape' : 'portrait',
     viewportWidth: env.innerWidth, viewportHeight: env.innerHeight, screenShortSide: short, screenLongSide: long,
     keyboard: touch && env.editableFocused,
   };

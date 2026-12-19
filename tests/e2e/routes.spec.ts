@@ -91,9 +91,9 @@ const SESSION = () => localStorage.setItem('verseon.session', JSON.stringify({ac
 
 test('strona główna tylko bez logowania; aplikacja po zalogowaniu, bez sesji logowanie z powrotem', async ({page}) => {
   await page.goto('/pl/');
-  await expect(page.getByTestId('login-link')).toHaveAttribute('href', /^\/pl\/login\/\?next=%2Fapp%2F/);
-  await expect(page.getByRole('link', {name: 'Zaloguj się'})).toHaveCount(1);
-  await page.goto('/pl/app/');
+  const open = page.getByRole('link', {name: 'Przejdź do aplikacji'});
+  await expect(open).toHaveAttribute('href', '/pl/app/');
+  await open.click();
   await expect(page).toHaveURL(/\/pl\/login\/\?next=%2Fapp%2F$/);
   await expect(page.getByTestId('auth-back')).toHaveAttribute('href', '/pl/');
   await expect(page.getByTestId('site-footer')).toBeVisible();
@@ -243,4 +243,46 @@ test('kolumna planu: przypięta albo zasłonka; w zasłonce Plan/Historia w śro
   await expect(page.getByTestId('left-mode')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(drawer).not.toHaveClass(/is-open/);
+});
+
+test.describe('pasek strony na telefonie', () => {
+  test.use({isMobile: true, hasTouch: true, contextOptions: {screen: {width: 390, height: 844}}});
+  test('równe kwadratowe przyciski i listy wewnątrz ekranu', async ({page}) => {
+    for (const width of [320, 375, 390, 430]) {
+      await page.setViewportSize({width, height: 844});
+      await page.goto('/uk/connect/?ret=%2F');
+      const bar = page.getByTestId('site-topbar');
+      await expect(bar.getByTestId('back')).toBeVisible();
+      const boxes = await bar.locator('.btn').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
+      await expect(bar.locator('a[href*="/app/"], a[href*="/login/"]')).toHaveCount(0);
+      expect(boxes).toHaveLength(4);
+      for (const b of boxes) {
+        expect(b.width).toBe(b.height);
+        expect(b.width).toBe(boxes[0]!.width);
+        expect(b.top).toBe(boxes[0]!.top);
+        expect(b.right).toBeLessThanOrEqual(width);
+      }
+      for (const button of await bar.locator('.ui-select-btn').all()) {
+        await button.tap();
+        const list = bar.getByRole('listbox');
+        await expect(list).toBeVisible();
+        await expect.poll(() => list.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.left >= 8 && rect.right <= innerWidth - 8 && el.scrollWidth <= el.clientWidth;
+        })).toBe(true);
+        await expect(list.getByRole('option').first()).toHaveCSS('font-size', '13px');
+        await page.keyboard.press('Escape');
+      }
+    }
+  });
+});
+
+test.describe('pasek na tablecie', () => {
+  test.use({isMobile: true, hasTouch: true, viewport: {width: 1024, height: 768}, contextOptions: {screen: {width: 1024, height: 768}}});
+  test('przejście do aplikacji z aktywną sesją', async ({page}) => {
+    await page.goto('/uk/connect/');
+    await page.evaluate(SESSION);
+    await page.getByRole('link', {name: 'Перейти до застосунку'}).tap();
+    await expect(page.getByTestId('app-topbar')).toBeVisible();
+  });
 });

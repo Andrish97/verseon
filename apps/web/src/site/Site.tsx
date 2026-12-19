@@ -1,12 +1,12 @@
 /* global window, navigator, document */
 // Strony publiczne (ADR-014): strona główna (tylko bez logowania), instrukcja, polityka, regulamin i 404; „Podłącz” (ADR-017) w connect/.
-// Pasek górny z instrukcją, ikonami języka i motywu i „Zaloguj się” na końcu; w stopce tylko kontakt. Polityka i regulamin
+// Pasek górny z instrukcją, ikonami języka i motywu i wejściem do aplikacji na komputerze i tablecie; w stopce tylko kontakt. Polityka i regulamin
 // są w przeglądarce dokumentów (przełącznik nad spisem). W aplikacji
 // dokumenty otwierają się w oknie (AppDocDialog), a „Pobierz” daje aplikację web albo wersję dla systemu (DownloadMenu).
 import {useEffect, useState, type ReactNode} from 'react';
 import {PAGES, type PageId} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
-import {Brand, DocLayout, Icon, LangSwitcher, Menu, Modal, ThemeSwitcher, ToggleGroup, useI18n} from '@verseon/shared-ui';
+import {Brand, DocLayout, Icon, LangSwitcher, Menu, Modal, ThemeSwitcher, ToggleGroup, useDeviceProfile, useI18n} from '@verseon/shared-ui';
 import {storedSession} from '../account/api';
 import {ContactDialog} from '../support/ContactDialog';
 import {useNav} from './nav';
@@ -29,6 +29,7 @@ export function SiteFooter() {
 export function SiteShell({page, children}: {page: PageId | null; children: ReactNode}) {
   const {t} = useI18n();
   const nav = useNav();
+  const {formFactor} = useDeviceProfile();
   // „Wstecz” obok znaku jak w poprzednim projekcie: powrót na stronę, z której przyszedł użytkownik (ret).
   const back = page && page !== 'home' ? nav.back(page) : null;
   return (
@@ -41,8 +42,11 @@ export function SiteShell({page, children}: {page: PageId | null; children: Reac
         {page !== 'manual' && <a className="btn sm" href={nav.link('manual', {ch: page ? PAGES[page].manual : undefined})} aria-label={t('nav.page.manual')} data-testid="manual-link"><Icon name="help" /><span className="btn-label">{t('nav.page.manual')}</span></a>}
         <ThemeSwitcher className="lang-pick" iconOnly />
         <LangSwitcher className="lang-pick" iconOnly />
-        {/* „Zaloguj się” najdalej po prawej. */}
-        <a className="btn sm gold" href={nav.link('login', {next: '/app/'})} aria-label={t('home.cta.login')} data-testid="login-link"><Icon name="person" /><span className="btn-label">{t('home.cta.login')}</span></a>
+        {(formFactor === 'desktop' || formFactor === 'tablet') && (
+          <a className="btn sm gold" href={nav.path('app')} aria-label={t('home.cta.open')} data-testid="app-link">
+            <Icon name="arrow-right" /><span className="btn-label">{t('home.cta.open')}</span>
+          </a>
+        )}
       </header>
       {children}
       <SiteFooter />
@@ -138,7 +142,7 @@ const FEATURE_ICON: Record<(typeof FEATURES)[number], string> = {bible: 'bible',
 export function HomePage() {
   const {t} = useI18n();
   const nav = useNav();
-  const signedIn = Boolean(storedSession());
+  const signedIn = useDeviceProfile().formFactor !== 'phone' && Boolean(storedSession());
   useEffect(() => { if (signedIn) navigate(nav.path('app'), {replace: true}); }, [signedIn, nav]);
   if (signedIn) return null;
   return (

@@ -160,7 +160,7 @@ for (const width of [800, 1400]) {
     await expect(drawer).not.toHaveClass(/is-open/);
     await expect(drawer).toBeHidden();
     await page.getByTestId('open-drawer').click();
-    await page.mouse.click(10, 450);
+    await page.locator('.drawer-scrim.is-open').click({position: {x: 10, y: 450}});
     await expect(drawer).toBeHidden();
   });
 }

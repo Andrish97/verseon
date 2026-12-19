@@ -13,6 +13,8 @@ describe('profil urządzenia', () => {
     expect(deviceProfile(env({...phone, innerWidth: 390, innerHeight: 844})).formFactor).toBe('phone');
     expect(deviceProfile(env({...tablet, innerWidth: 820, innerHeight: 1180})).formFactor).toBe('tablet');
     expect(deviceProfile(env({userAgent: 'Mozilla/5.0 (SMART-TV; Tizen)'})).formFactor).toBe('tv');
+    expect(deviceProfile(env({...tablet, screen: {width: 600, height: 1024}, userAgent: 'Android 15; Tablet'})).formFactor).toBe('tablet');
+    expect(deviceProfile(env({...phone, userAgent: 'Android 15; Mobile'})).formFactor).toBe('phone');
     // laptop z ekranem dotykowym: precyzyjny wskaźnik i najechanie
     expect(deviceProfile(env({hasTouch: true})).formFactor).toBe('desktop');
   });

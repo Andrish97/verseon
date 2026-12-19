@@ -197,3 +197,86 @@ test('strona widżetu CAPTCHA dla okna logowania desktopu (ADR-018): token tylko
   // Bez paska, stopki i przycisków strony.
   await expect(page.locator('.topbar, footer, button')).toHaveCount(0);
 });
+
+test.describe('telefon bez konta', () => {
+  test.use({hasTouch: true, isMobile: true, viewport: {width: 390, height: 844}});
+  test('usuwa sesję, nie otwiera formularza ani aplikacji i zachowuje Podłącz', async ({page}) => {
+    const calls = await backend(page);
+    await page.goto('/pl/');
+    await page.evaluate(s => localStorage.setItem('verseon.session', JSON.stringify(s)), SESSION);
+    await page.reload();
+    await expect(page.getByTestId('home-page')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('verseon.session'))).toBeNull();
+    await expect.poll(() => calls.some(c => c.path === '/auth/v1/logout?scope=local')).toBe(true);
+    await expect(page.getByTestId('app-link')).toHaveCount(0);
+    for (const path of ['app/', 'login/', 'account/', 'login/confirm/', 'login/reset/']) {
+      await page.goto('/pl/' + path);
+      await expect(page.getByTestId('window-guard')).toContainText('Niedostępne na telefonie');
+      await expect(page.locator('form, [data-testid="app-topbar"]')).toHaveCount(0);
+    }
+    await page.goto('/pl/connect/');
+    await expect(page.getByTestId('connect-code')).toBeVisible();
+    expect(calls.some(c => /claim|verify|login/.test(c.path))).toBe(false);
+  });
+});
+
+test.describe('wąskie okno', () => {
+  test.use({viewport: {width: 420, height: 700}, contextOptions: {screen: {width: 1440, height: 900}}});
+  test('komputer zachowuje sesję i prosi o poszerzenie okna', async ({page}) => {
+    await backend(page);
+    await page.addInitScript(s => localStorage.setItem('verseon.session', JSON.stringify(s)), {...SESSION, expires_at: 4102444800});
+    await page.goto('/pl/');
+    await expect(page).toHaveURL(/\/pl\/app\/$/);
+    await expect(page.getByTestId('window-guard')).toContainText('Za wąskie okno');
+    await page.setViewportSize({width: 1080, height: 700});
+    await expect(page.getByTestId('window-guard')).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('verseon.session'))).toBeTruthy();
+  });
+});
+
+for (const [platform, userAgent] of [
+  ['iPad', 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'],
+  ['Android', 'Mozilla/5.0 (Linux; Android 15; Tablet) AppleWebKit/537.36 Chrome/133.0.0.0 Safari/537.36'],
+] as const) {
+  test.describe('tablet ' + platform, () => {
+    test.use({userAgent, hasTouch: true, isMobile: true, viewport: {width: 820, height: 1180}});
+    test('formularz w pionie, logowanie z klawiaturą i aplikacja w poziomie', async ({page}) => {
+      await backend(page);
+      if (platform === 'Android') await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'virtualKeyboard', {value: Object.assign(new EventTarget(), {
+          overlaysContent: false, boundingRect: {height: 0},
+        })});
+      });
+      await page.goto('/pl/app/');
+      await expect(page.getByTestId('login-name')).toBeVisible();
+      await expect(page.getByTestId('window-guard')).toHaveCount(0);
+      await page.setViewportSize({width: 1180, height: 820});
+      await page.getByTestId('login-name').fill('jan');
+      const password = page.getByTestId('password');
+      await password.fill('Dobre-haslo-1');
+      if (platform === 'Android') {
+        const cover = (height: number) => page.evaluate(h => {
+          const vk = (navigator as Navigator & {virtualKeyboard: EventTarget & {boundingRect: {height: number}}}).virtualKeyboard;
+          vk.boundingRect.height = h;
+          vk.dispatchEvent(new Event('geometrychange'));
+        }, height);
+        await cover(530);
+        await expect.poll(() => password.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(279);
+        await cover(0);
+      } else {
+        // Klawiatura obniża widok, ekran urządzenia pozostaje tej samej wielkości.
+        const cdp = await page.context().newCDPSession(page);
+        const resize = (height: number) => cdp.send('Emulation.setDeviceMetricsOverride', {
+          width: 1180, height, screenWidth: 1180, screenHeight: 820, mobile: true, deviceScaleFactor: 1,
+        });
+        await resize(410);
+        await expect.poll(() => page.evaluate(() => innerHeight)).toBe(410);
+        await expect(page.getByTestId('window-guard')).toHaveCount(0);
+        await resize(820);
+      }
+      await page.getByTestId('submit').tap();
+      await expect(page.getByTestId('app-topbar')).toBeVisible();
+      await expect(page.getByTestId('window-guard')).toHaveCount(0);
+    });
+  });
+}

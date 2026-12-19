@@ -424,7 +424,18 @@
     transition: filter var(--dur-fast) ease, transform var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
   }
   /* Napis, który na telefonie znika (.btn-label): w pasku górnym zostaje sama ikona; przycisk ma aria-label. */
-  @media (max-width: 600px) { .topbar .btn > .btn-label { display: none; } }
+  .topbar .ui-select--icon > .ui-select-btn {
+    width: var(--topbar-ctl-h);
+    padding: 0;
+    justify-content: center;
+  }
+  @media (max-width: 840px) {
+    .topbar .btn > .btn-label { display: none; }
+    .topbar .btn:has(> .btn-label) { width: var(--topbar-ctl-h); padding: 0; }
+  }
+  @media (max-width: 370px) {
+    .topbar:has(> .topbar-spacer) { gap: 4px; padding-inline: 8px; }
+  }
   /* Ikona z napisem (Button z shared-ui: <svg class="ico"><span>): odstęp przez column-gap. */
   .btn:has(> svg.ico + span) { display: inline-flex; align-items: center; justify-content: center; }
   /* Ikona przed napisem w zakładce i w etykiecie listy wyboru. */
@@ -1182,13 +1193,17 @@
     top: calc(100% + 6px);
     left: 0;
     right: 0;
-    min-width: max-content;
-    /* przycisk z samą ikoną — menu szerokie na etykiety */
+    /* Szerokość i odstęp od krawędzi wyznacza placeUnder. Safari nie może
+       powiększyć samych etykiet po obliczeniu położenia listy. */
+    min-width: 0;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     z-index: var(--z-popover);
     display: none;
     max-height: 260px;
     overflow: auto;
   }
+  .ui-select-menu .menu-item { white-space: normal; overflow-wrap: anywhere; }
   .ui-select.open .ui-select-menu {
     display: block;
     animation: popover-in var(--dur-fast) var(--ease-out);
@@ -1227,7 +1242,7 @@
 
   .menu-item.is-danger { color: var(--bad-text); }
   /* Dotyk i telefon: cel dotyku 44 px. */
-  :where(:root:is([data-compact], [data-input="touch"])) .menu-item { min-height: 44px; font-size: 14px; }
+  :where(:root:is([data-compact], [data-input="touch"])) .menu-item { min-height: 44px; }
 
   /* Wyłączony: kolory --disabled-*, nie opacity (Android). */
   .ui-select.is-disabled .ui-select-btn {

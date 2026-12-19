@@ -14,7 +14,7 @@ Rozstrzygnięcie właściciela. Wzorce z poprzedniego projektu: mapa stron z pow
 - **Regulamin** świadczenia usług drogą elektroniczną (`/xx/terms/`) obok instrukcji i polityki: strony dostępne ze strony głównej (stopka), w aplikacjach okna.
 - **Instrukcja, polityka i regulamin w jednym układzie** (polecenia właściciela 2026-12-17 i 2026-12-18): układ instrukcji z poprzedniego projektu, komponent `DocLayout` z `shared-ui` i style `.doc-*`. Nad spisem przełącznik „Instrukcja · Prywatność · Regulamin”, który jest jedynym miejscem dokumentów. Spis rozdziałów z boku z linią do końca strony, jeden rozdział naraz, karty „Poprzedni / Następny”, na wąskim ekranie szuflada. Na stronach dokumenty otwiera „Instrukcja” na pasku (rozdział w `?ch=`, „Wstecz” obok znaku). W aplikacji otwiera je „?” na pasku, w desktopie w natywnym oknie. Stopka ma tylko „Kontakt”. W aplikacji „Kontakt” to ikona koperty na pasku.
 - **„Postaw kawę”** (polecenie właściciela 2026-12-18): na stronach karta „Wesprzyj VerseOn” na końcu strony głównej, w aplikacji sekcja „Wesprzyj” w oknie Ustawień. Przycisk jest nieaktywny, dopóki nie powstanie profil wsparcia (VO-006).
-- **Pasek strony:** instrukcja, motyw, język i „Zaloguj się” najdalej po prawej.
+- **Pasek strony:** instrukcja, motyw, język i „Przejdź do aplikacji” najdalej po prawej tylko na komputerze i tablecie.
 - **Jedna sesja** ([ADR-010](010-jedna-sesja.md)) obowiązuje także w aplikacji web: wejście zajmuje konto, konto otwarte gdzie indziej daje pytanie o przejęcie. Bez połączenia aplikacja działa dalej, a zapisy w chmurze i tak chroni baza.
 - **„Pobierz” w aplikacji.** Na pasku aplikacji web przycisk „Pobierz” z dwiema opcjami: zainstaluj aplikację web albo pobierz wersję dla swojego systemu. Trzecia pozycja otwiera okno z wersjami dla innych systemów. W aplikacji desktopowej przycisku nie ma.
 - **Język i motyw.** Domyślnie język systemu albo przeglądarki i motyw automatyczny według systemu. Na stronach dla niezalogowanych przełączniki to same ikony. Po zalogowaniu, także w aplikacji web, są tylko w ustawieniach.
@@ -29,3 +29,9 @@ Klawiatura zasłania stronę i nie zmienia układu: `<meta name="viewport" conte
 
 ## Weryfikacja i powrót do tematu
 Testy e2e `tests/e2e/routes.spec.ts` (przekierowanie zalogowanego do aplikacji, strzałka w logowaniu, okna instrukcji i polityki w aplikacji bez przeładowania) i zrzuty scen. Do tematu wracamy przy pierwszym wydaniu (adresy instalatorów) i przy PWA offline.
+
+## 2026-12-18 · wejście do aplikacji i pasek telefonu
+
+Właściciel wybrał jedno „Przejdź do aplikacji” z adresem aplikacji. Brak sesji obsługuje jej dotychczasowe przekierowanie. Na telefonie nie pokazujemy tego wejścia ani przycisku logowania. Pozostaje „Podłącz”. Przyciski ikon mają szerokość równą wysokości. Listy motywu i języka mieszczą się w oknie, z tekstem 13 px i polem dotykowym co najmniej 44 px na telefonie.
+
+Zalogowany użytkownik wchodzący na stronę główną przechodzi do aplikacji. Telefon usuwa własną sesję i blokuje również bezpośrednie linki do konta przed uruchomieniem formularzy. Wąskie okno komputera zachowuje sesję i informuje o braku miejsca. Tablet pozwala się zalogować także w pionie. Otwarcie klawiatury ekranowej nie powinno przerywać wpisywania danych.

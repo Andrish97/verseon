@@ -68,11 +68,12 @@ export async function session(): Promise<Session | null> {
   return refreshing;
 }
 
-export async function signOut() {
+export async function signOut(localOnly = false) {
   const s = storedSession();
-  if (s) await request('/rest/v1/rpc/session_release', {body: {}, token: s.access_token});
+  if (!s) return;
   clearSession();
-  if (s) await request('/auth/v1/logout', {body: {}, token: s.access_token});
+  await request('/rest/v1/rpc/session_release', {body: {}, token: s.access_token});
+  await request(localOnly ? '/auth/v1/logout?scope=local' : '/auth/v1/logout', {body: {}, token: s.access_token});
 }
 
 // ── Jedna sesja na konto (migracja 0004) ────────────────────────────

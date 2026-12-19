@@ -133,8 +133,11 @@ export function Workspace() {
       setMins(m => (m.l === icons[0] && m.c === icons[1] && m.r === icons[2] ? m : {l: icons[0] ?? 0, c: icons[1] ?? 0, r: icons[2] ?? 0}));
     };
     measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    // Electron aktualizuje szerokość nakładki przycisków po zdarzeniu resize.
+    // Obserwujemy dostępne miejsce po odjęciu paddingu, także po zmianie nakładki.
+    const observer = new ResizeObserver(measure);
+    el.querySelectorAll('.ws-bar-part').forEach(part => observer.observe(part));
+    return () => observer.disconnect();
   }, [lang, library, screen, gallery, inline, leftW, rightW, info]);
 
   if (gallery) {
