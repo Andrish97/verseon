@@ -8,6 +8,10 @@ describe('wybór zestawów testów', () => {
   it('migracja: baza, konta i panel, bez desktopu', () => {
     expect(plan(['infra/migrations/0006_x.sql'])).toMatchObject({db: true, konta: true, panel: true, desktop: false, web: false});
   });
+  it('wejście na stagingu sprawdza stronę niezależnie od panelu', () => {
+    expect(plan(['tests/staging/entry.spec.mjs'])).toMatchObject({strona: true, panel: false});
+    expect(plan(['tests/staging/playwright.config.mjs'])).toMatchObject({strona: true, panel: true});
+  });
   it('panel admina nie dotyka desktopu ani strony', () => {
     expect(plan(['apps/admin/src/App.tsx'])).toMatchObject({web: true, panel: true, desktop: false, strona: false, konta: false});
   });

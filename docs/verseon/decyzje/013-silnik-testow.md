@@ -20,3 +20,7 @@ Test jednostkowy `tests/changes.test.mjs` sprawdza wybór zestawów. Przebieg te
 ## VO-022 · oddzielenie testów kont od logowania desktopu
 
 Logowanie desktopu wymaga publicznego API stagingu. Testy funkcji korzystają z osobnej ścieżki za Access, aby publiczny klient nie mógł użyć testowego tokenu Turnstile. Poświadczenia przebiegu wysyłamy tylko do tras CI i skrzynki.
+
+## 2026-12-19 · scenariusze użytkownika
+
+Katalog (`tests/scenariusze.md`) wskazuje również brakujące próby. Kontrolę HTTP strony uzupełnia projekt Playwright „strona” z widocznymi krokami użytkownika. Próby wejścia nie wysyłają formularzy. Projekt „panel” zachowuje osobną konfigurację. Wynik emulacji nie zastępuje instalacji na urządzeniu.

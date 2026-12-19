@@ -186,3 +186,5 @@ Publiczne CI nie publikuje instalatorów.
 ### Urządzenie i klawiatura (ADR-014)
 
 Profil w `packages/shared-ui/src/device.ts` rozpoznaje telefon według dotyku, krótszego boku ekranu i danych przeglądarki. Rozmiar okna służy do sprawdzania dostępnego miejsca. Jak w Familijnej, `keyboard.ts` uwzględnia widoczny obszar i opóźnia zakończenie obsługi klawiatury po utracie fokusu. Na Androidzie przewija pole ponad klawiaturę, na iOS korzysta z zachowania systemu. Testy paska sprawdzają miejsce na systemowe kontrolki po zmianie rozmiaru okna. Galeria na telefonie zwiększa wysokość widoku do rozmiaru strony, bo zrzut całej strony w Chromium potrafi zmienić wykrywany rodzaj wskaźnika.
+
+Scenariusze wejścia z katalogu (`tests/scenariusze.md`) uruchamia `npx playwright test --config tests/staging/playwright.config.mjs --project=strona`. Bez konfiguracji stagingu korzystają z lokalnego serwera na 4173. W wymaganym trybie stagingu brak poświadczeń przerywa próbę. Zmiana wspólnej konfiguracji wybiera również panel.

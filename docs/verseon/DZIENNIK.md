@@ -3,6 +3,10 @@
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
 
+## 2026-12-19 · testy według scenariuszy
+
+Katalog (`tests/scenariusze.md`) rozróżnia pełne testy, próby API i lokalne atrapy. Cztery scenariusze wejścia na stronę obejmują zmianę motywu i języka na telefonie, blokadę konta, powiększenie okna i wpisywanie w pionie na dwóch typach tabletu.
+
 ## 2026-12-19 · pasek, urządzenia i wejście do aplikacji
 
 Kroki 8a–8e z przekazania. Wyrównano przyciski i poprawiono listy na telefonie. Rozdzielono telefon, tablet i wąskie okno. Pasek aplikacji ponownie mierzy dostępne miejsce po zmianie obszaru systemowych przycisków. Lokalnie 49 testów e2e, 56 powtórzeń scenariuszy, 8 prób Electrona na Linuxie i 66 zrzutów w trzech językach. WebKit sprawdzony w emulacji. VO-022 · potwierdzono otwarcie widżetu logowania z zainstalowanej aplikacji Linux.
