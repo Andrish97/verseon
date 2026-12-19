@@ -5,7 +5,7 @@
 
 ## 2026-12-19 · testy według scenariuszy
 
-Katalog (`tests/scenariusze.md`) rozróżnia pełne testy, próby API i lokalne atrapy. Cztery scenariusze wejścia na stronę obejmują zmianę motywu i języka na telefonie, blokadę konta, powiększenie okna i wpisywanie w pionie na dwóch typach tabletu.
+Katalog (`tests/scenariusze.md`) rozróżnia pełne testy, próby API i lokalne atrapy. Cztery scenariusze wejścia na stronę przeszły po osiem razy lokalnie. Obejmują zmianę motywu i języka na telefonie, blokadę konta, powiększenie okna i wpisywanie w pionie na dwóch typach tabletu.
 
 ## 2026-12-19 · pasek, urządzenia i wejście do aplikacji
 
