@@ -3,6 +3,10 @@
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
 
+## 2026-12-19 · próba dostarczenia poczty
+
+Migracja 0011 dodaje wykluczenie adresu prób i wiąże odbiór z rezerwacją u wybranego dostawcy. Poprzednie migracje pozostają bez zmian. Rzeczywiste doręczenie wymaga osobnego sprawdzenia.
+
 ## 2026-12-19 · testy według scenariuszy
 
 Katalog (`tests/scenariusze.md`) rozróżnia pełne testy, próby API i lokalne atrapy. Cztery scenariusze wejścia na stronę przeszły po osiem razy lokalnie. Obejmują zmianę motywu i języka na telefonie, blokadę konta, powiększenie okna i wpisywanie w pionie na dwóch typach tabletu.

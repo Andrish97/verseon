@@ -24,3 +24,7 @@ Logowanie desktopu wymaga publicznego API stagingu. Testy funkcji korzystają z 
 ## 2026-12-19 · scenariusze użytkownika
 
 Katalog (`tests/scenariusze.md`) wskazuje również brakujące próby. Kontrolę HTTP strony uzupełnia projekt Playwright „strona” z widocznymi krokami użytkownika. Próby wejścia nie wysyłają formularzy. Projekt „panel” zachowuje osobną konfigurację. Wynik emulacji nie zastępuje instalacji na urządzeniu.
+
+## 2026-12-19 · próby poczty
+
+Próba wymaga potwierdzenia nadania i odbioru tej samej wiadomości. Każdy aktywny dostawca jest sprawdzany oddzielnie. Przejście do zapasowego mogłoby zamaskować awarię. Próby podlegają zwykłym limitom i nie wywołują powiadomień panelu. Wiadomość o podobnym temacie bez pasującego identyfikatora pozostaje zwykłym mailem.

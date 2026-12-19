@@ -188,3 +188,7 @@ Publiczne CI nie publikuje instalatorów.
 Profil w `packages/shared-ui/src/device.ts` rozpoznaje telefon według dotyku, krótszego boku ekranu i danych przeglądarki. Rozmiar okna służy do sprawdzania dostępnego miejsca. Jak w Familijnej, `keyboard.ts` uwzględnia widoczny obszar i opóźnia zakończenie obsługi klawiatury po utracie fokusu. Na Androidzie przewija pole ponad klawiaturę, na iOS korzysta z zachowania systemu. Testy paska sprawdzają miejsce na systemowe kontrolki po zmianie rozmiaru okna. Galeria na telefonie zwiększa wysokość widoku do rozmiaru strony, bo zrzut całej strony w Chromium potrafi zmienić wykrywany rodzaj wskaźnika.
 
 Scenariusze wejścia z katalogu (`tests/scenariusze.md`) uruchamia `npx playwright test --config tests/staging/playwright.config.mjs --project=strona`. Bez konfiguracji stagingu korzystają z lokalnego serwera na 4173. W wymaganym trybie stagingu brak poświadczeń przerywa próbę. Zmiana wspólnej konfiguracji wybiera również panel.
+
+### Potwierdzenie odbioru poczty
+
+Migracja `0011_proba_poczty.sql` dodaje automatyczne wykluczenie panelu i dwie funkcje dostępne tylko dla roli serwisowej. `mailtest_begin` rezerwuje jedną pozycję z dziennego limitu aktywnego dostawcy i tworzy losowy identyfikator. `mailtest_receive` potwierdza istniejącą próbę do 20 minut od rozpoczęcia. Ponowienie w tym czasie jest idempotentne. Brak identyfikatora w rejestrze oznacza zwykłą wiadomość.
