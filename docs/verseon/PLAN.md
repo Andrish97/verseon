@@ -58,6 +58,8 @@ Cel: działający pokaz danych testowych na wielu ekranach (§27.5).
 | Menedżer widoków i edytor graficzny (model z wtyczki VisioBible, A3), pola semantyczne | §11.1, §11.3 | edycja nie zrywa powiązań pól |
 | Prawy panel kart wyjść: Następnie i Teraz, stan i sterowanie | §3.1, §3.3 | zmiana podglądu nie zmienia emisji |
 | Rozdzielczości i skalowanie, blok multimediów (contain/cover/fill) | §10.3–10.4 | widok 4K i transparentny |
+| Warstwa „wyłączony” w widoku (pomysł właściciela 2026-12-20): opcjonalna dodatkowa warstwa pokazywana, gdy wyjście jest wyłączone (wygaszone); jeśli jej nie ustawiono, czarne tło | §10.1, §13 | wyłączenie wyjścia pokazuje tę warstwę albo czerń, bez migania treści |
+| Zgodność widoku z wyjściem kablowym (pomysł właściciela 2026-12-20): gdy rozdzielczość albo proporcje widoku nie pasują do ekranu przypisanego kablem, panel i karta wyjścia mówią o tym wprost (co nie pasuje i jak naprawić) | §12.2, §3.3 | ostrzeżenie przy niezgodności, brak przy zgodności |
 
 **Próby z §26 do tego etapu:** Electron na sprzęcie z kilkoma monitorami (Tauri odrzucony, [ADR-008](decyzje/008-desktop-electron.md)), Fabric/renderer i pola (10+1 warstw, sprzęganie, sloty, min/max, proporcje).
 **Odbiór (§28.1):** widok 4K i transparentny OBS, wspólna + do 10 warunkowych, jedna aktywna; pole sprzężone zachowuje właściwości, rozpięcie pozwala zmieniać osobno; dwa wyjścia z różną treścią.
@@ -121,6 +123,7 @@ Cel: działający pokaz danych testowych na wielu ekranach (§27.5).
 | Serwer LAN w desktopie: odbiornik i pilot, adres, kod, QR, autoryzacja | §12.3, §14.1 | działa offline, secure context sprawdzony |
 | Global: kod lub link, sygnalizacja przez Supabase, P2P-first z coturn (krótkie poświadczenia, limity) | §12.4, §15.1–15.3, §24.2 | film lokalny bez uploadu, relay gdy trzeba |
 | Widoki transmisyjne OBS: Browser Source URL, przezroczystość, odzyskanie stanu | §12.5 | tekst PL na projektorze i EN w belce OBS |
+| Rozmiar i pełny ekran odbiornika LAN i Global (pomysł właściciela 2026-12-20): ekran otwarty przez LAN albo Global wymusza pełny ekran i rozmiar widoku; na życzenie widza „dopasuj proporcjonalnie” zmniejsza obraz z czarnymi pasami u góry i dołu albo po bokach, tak samo w pełnym ekranie; wyjście z pełnego ekranu wraca do tego samego trybu | §12.3, §12.4 | widok zawsze w swoich proporcjach, bez rozciągania i ucięcia |
 | Moduł Piloty: definicje, trzy poziomy uprawnień, rotacja i odcięcie | §14, §14.2 | odebranie uprawnienia kończy dostęp |
 | Odporność połączeń (wzorce z archiwum: reconnect, backoff) | §13, §20.4 | wznowienie po zerwaniu sieci |
 
