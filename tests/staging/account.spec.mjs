@@ -3,7 +3,7 @@ import {randomBytes} from 'node:crypto';
 import {TURNSTILE_TEST_SITEKEY} from '../../packages/core/src/index.ts';
 import {expect} from '@playwright/test';
 import {API, CAPTCHA, ciEmail, configured, fn, password, SITE, siteLink, waitMail, deleteMails} from './lib.mjs';
-import {local, login, open, site, test} from './site-fixture.mjs';
+import {access, local, login, open, site, test} from './site-fixture.mjs';
 
 test.use({screenshot: 'off', trace: 'off', video: 'off'});
 
@@ -85,7 +85,7 @@ test('rejestracja, logowanie nazwą, reset hasła i powrót adresem', async ({pa
   await button('Wyślij link').click();
   await expect(page.getByText(/Jeśli konto istnieje, link jest już w skrzynce/)).toBeVisible();
 
-  let link = site + '/login/reset/?token_hash=' + 'a'.repeat(40) + '&type=recovery';
+  let link = site + '/login/reset/?token_hash=' + 'a'.repeat(40) + '&type=recovery&lang=pl';
   if (!local) {
     const mail = await waitMail(email);
     try {
@@ -98,8 +98,20 @@ test('rejestracja, logowanie nazwą, reset hasła i powrót adresem', async ({pa
       await deleteMails([mail.id]);
     }
   }
+  // Playwright obsługuje route tylko dla pierwszego adresu. Jak w próbie dawnego
+  // adresu sprawdź przekierowanie językowe przed otwarciem celu za Access.
+  const redirect = await page.request.get(link, {
+    maxRedirects: 0, headers: {...access, 'Accept-Language': 'pl-PL'},
+  });
+  expect(redirect.status()).toBe(302);
+  const target = new URL(redirect.headers().location, site);
+  const source = new URL(link);
+  source.pathname = '/pl/login/reset/';
+  source.searchParams.delete('lang');
+  // Porównuj wynik logiczny, żeby błąd nie drukował adresu z tokenem.
+  expect(target.href === source.href).toBe(true);
   // Nie umieszczaj adresu z tokenem w diagnostyce goto.
-  const follow = () => page.evaluate(href => location.assign(href), link);
+  const follow = () => page.evaluate(href => location.assign(href), target.href);
   await follow();
   const next = password() + '9';
   await field('Nowe hasło').fill(next);
