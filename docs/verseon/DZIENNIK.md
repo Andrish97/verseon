@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-20 · kolejność dostawców poczty
+
+Porównano migracje 0002 i 0010 z obsługą wysyłki. [ADR-004](decyzje/004-poczta.md) uwzględnia limity prób i dostawcę zapasowego.
+
 ## 2026-12-20 · odzyskanie hasła przez formularze
 
 Rozszerzono próbę konta o odczyt maila resetu, rozbieżne hasła, zapis, wylogowanie, odmowę ponownego użycia linku i wejście nowym hasłem. Lokalna atrapa odtwarza zmianę hasła i zużycie linku. [ADR-013](decyzje/013-silnik-testow.md). Test usuwania konta po zmianie hasła używa już nowego hasła.

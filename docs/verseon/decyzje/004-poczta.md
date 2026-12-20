@@ -1,11 +1,7 @@
-# ADR-004 · Jeden nadawca poczty transakcyjnej
+# ADR-004 · Poczta transakcyjna z limitami
 
-**Źródło** — właściciel wybrał ZeptoMail i dopuszcza przygotowanie systemu przed weryfikacją domeny. Uzupełnienie §27.1.
+**Decyzja właściciela z 19 grudnia, doprecyzowana 20 grudnia 2026.** VerseOn wysyła rzeczywistą pocztę transakcyjną z ograniczeniami. Zoho ZeptoMail jest głównym dostawcą. Brevo przejmuje wysyłkę po błędzie lub wyczerpaniu limitu. Zastępuje to wcześniejszą decyzję o jednym dostawcy.
 
-**Decyzja.** VerseOn wysyła pocztę transakcyjną przez ZeptoMail. Usuwamy pozostałe ścieżki wysyłki po sprawdzeniu zależności. Zachowujemy kolejkę i kontrolowane ponawianie. Odbiór wiadomości wymaga osobnego ustalenia.
+**Limity.** Migracje 0002 i 0010 określają 1000 prób dziennie dla ZeptoMail i 300 dla Brevo. Każda próba zużywa limit, również po błędzie. Dla potwierdzenia rejestracji, resetu hasła i zmiany adresu domyślny odstęp wynosi godzinę osobno dla adresu i rodzaju wiadomości. Panel administratora pozwala zmieniać ustawienia.
 
-**Dlaczego.** Przejście na jednego dostawcę upraszcza konfigurację domeny i pozwala jednoznacznie ustalić, dokąd trafiają wiadomości.
-
-**Skutki.** Do czasu potwierdzenia nadawcy rejestracja i wysyłka produkcyjna pozostają zamknięte także po stronie serwera. Testy korzystają z lokalnego odbiornika. Zachowanie bieżącego konta i tokenu zależy od zgody dostawcy.
-
-**Kontrola.** VO-004 w [etapie 0](../etapy/00-przejscie.md). Na adresie kontrolowanym przez właściciela sprawdzić dostarczenie, domenę odnośnika, potwierdzenie i reset hasła. Zasymulować awarię dostawcy w testach. Kolejka nie może wysłać kopii inną drogą.
+**Kontrola.** Testy na stagingu korzystają z lokalnej skrzynki. Rzeczywiste próby dostawców wymagają odrębnej zgody właściciela. Sprawdzenie konfiguracji nie potwierdza doręczenia.
