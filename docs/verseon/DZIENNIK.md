@@ -6,6 +6,8 @@
 
 Rozszerzono próbę konta o odczyt maila resetu, rozbieżne hasła, zapis, wylogowanie, odmowę ponownego użycia linku i wejście nowym hasłem. Lokalna atrapa odtwarza zmianę hasła i zużycie linku. [ADR-013](decyzje/013-silnik-testow.md). Test usuwania konta po zmianie hasła używa już nowego hasła.
 
+Wybór zestawów uwzględnia pliki formularzy konta i wspólnej konfiguracji strony. Dodano dwie kontrole wyboru. W próbie logowania oczekiwanie na konfigurację CAPTCHA obejmuje również czas przed załadowaniem atrapy. Osiem powtórzeń logowania i osiem prób odzyskania hasła przeszło lokalnie.
+
 
 ## 2026-12-19 · rejestracja i logowanie przez formularze
 

@@ -153,7 +153,7 @@ Testy działają osobno od wdrożeń ([ADR-013](decyzje/013-silnik-testow.md)), 
 | CI publiczne | `web`, `db`, `desktop` (dokumentacja zawsze) | każdy push, zestawy według `tests/changes.mjs`; commit z udanym CI na innej gałęzi nie jest testowany drugi raz |
 | „VerseOn · testy stagingu” (prywatne) | `api`, `konta`, `panel`, `strona` | ręcznie z `ref` i `suites` (`auto`, `all` albo lista) oraz co noc z main (`auto`) |
 
-W trybie `auto` zestawy stagingu wynikają ze zmian od ostatniego udanego przebiegu w obu repozytoriach. Stos stagingu startuje tylko dla `api`, `konta` i `panel`. Testy nie wdrażają: `panel` i `strona` sprawdzają commit, który działa na admin-test i test.verseon.app. W trybie `auto` inna wersja na stagingu oznacza przebieg bez wyniku, a przy jawnym wyborze błąd. Udany przebieg zostawia artefakt `testy-<sha>` (30 dni). Wdrożenie produkcji go wymaga i nie powtarza testów.
+W trybie `auto` zestawy stagingu wynikają ze zmian od ostatniego udanego przebiegu w obu repozytoriach. Zmiany w `tests/staging/account.spec.mjs` i `site-fixture.mjs` uruchamiają `strona`. Każdy zestaw uruchamia stos i próbę API. Testy nie wdrażają: `panel` i `strona` sprawdzają commit, który działa na admin-test i test.verseon.app. W trybie `auto` inna wersja na stagingu oznacza przebieg bez wyniku, a przy jawnym wyborze błąd. Udany przebieg zostawia artefakt `testy-<sha>` (30 dni). Wdrożenie produkcji go wymaga i nie powtarza testów.
 
 ## Testy na stagingu
 

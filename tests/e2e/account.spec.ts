@@ -7,7 +7,7 @@ test('logowanie: CAPTCHA z językiem i motywem, zły i dobry wynik, przejście d
   await page.goto('/login/?lang=en&next=/account/');
   await expect(page.getByTestId('login-page')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect.poll(() => page.evaluate(() => (window as unknown as {__ts: unknown[]}).__ts.at(-1))).toMatchObject({action: 'login', language: 'en', theme: 'light'});
+  await expect.poll(() => page.evaluate(() => (window as unknown as {__ts?: unknown[]}).__ts?.at(-1))).toMatchObject({action: 'login', language: 'en', theme: 'light'});
   await page.getByTestId('login-name').fill('jan');
   await page.getByTestId('password').fill('zle');
   await page.getByTestId('submit').click();

@@ -40,3 +40,5 @@ Test rejestracji i logowania korzysta z widocznych etykiet oraz z danych profilu
 ### Odzyskanie hasła
 
 Między logowaniem nazwą i adresem test prosi o reset dla tego samego konta CI. Proces testu dopuszcza jedno takie żądanie z testowym tokenem. Czyta wiadomość ze skrzynki stagingu, sprawdza temat, treść, domenę, ścieżkę i typ linku. Weryfikację linku i zapis hasła wykonuje strona. Lokalnie jednorazowość i zmianę hasła symuluje atrapa.
+
+Zmiana scenariusza formularzy konta lub wspólnej konfiguracji strony uruchamia zestaw `strona` w trybie `auto`. Sam artefakt bez wykonania scenariusza nie potwierdza działania formularzy.

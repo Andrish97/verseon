@@ -10,6 +10,8 @@ describe('wybór zestawów testów', () => {
   });
   it('wejście na stagingu sprawdza stronę niezależnie od panelu', () => {
     expect(plan(['tests/staging/entry.spec.mjs'])).toMatchObject({strona: true, panel: false});
+    expect(plan(['tests/staging/account.spec.mjs'])).toMatchObject({strona: true, panel: false});
+    expect(plan(['tests/staging/site-fixture.mjs'])).toMatchObject({strona: true, panel: false});
     expect(plan(['tests/staging/playwright.config.mjs'])).toMatchObject({strona: true, panel: true});
   });
   it('panel admina nie dotyka desktopu ani strony', () => {
