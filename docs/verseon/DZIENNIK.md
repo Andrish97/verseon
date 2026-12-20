@@ -8,6 +8,8 @@ Rozszerzono próbę konta o odczyt maila resetu, rozbieżne hasła, zapis, wylog
 
 Wybór zestawów uwzględnia pliki formularzy konta i wspólnej konfiguracji strony. Dodano dwie kontrole wyboru. W próbie logowania oczekiwanie na konfigurację CAPTCHA obejmuje również czas przed załadowaniem atrapy. Osiem powtórzeń logowania i osiem prób odzyskania hasła przeszło lokalnie. Próba sprawdza przekierowanie językowe 302 i otwiera wyłącznie zweryfikowany cel z zachowanymi parametrami resetu.
 
+Potwierdzono scenariusz na wdrożonej stronie. Następna próba obejmie zmianę adresu i potwierdzenie przez skrzynkę testową.
+
 
 ## 2026-12-19 · rejestracja i logowanie przez formularze
 
