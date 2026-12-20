@@ -4,7 +4,7 @@
 
 ## 2026-12-20 · kolejność dostawców poczty
 
-Porównano migracje 0002 i 0010 z obsługą wysyłki. [ADR-004](decyzje/004-poczta.md) uwzględnia limity prób i dostawcę zapasowego.
+Porównano migracje 0002 i 0010 z obsługą wysyłki. [ADR-004](decyzje/004-poczta.md) uwzględnia limity prób, dostawcę zapasowego i zgodę na ograniczone próby rzeczywiste.
 
 ## 2026-12-20 · odzyskanie hasła przez formularze
 
