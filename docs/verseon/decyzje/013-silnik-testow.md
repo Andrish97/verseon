@@ -36,3 +36,7 @@ Próba strony „Podłącz” obejmuje funkcję rozstrzygającą kod, więc wyb�
 ### 2026-12-19 · Formularze konta
 
 Test rejestracji i logowania korzysta z widocznych etykiet oraz z danych profilu po wejściu. Klucz testowy Turnstile jest ustawiany przez Playwright poza kodem aplikacji. Uprawnienie do każdej z trzech czynności zużywa proces testu. Access ogranicza dostęp do przebiegu, osobna jednorazowa autoryzacja po stronie serwera pozostaje do wykonania. Zrzuty, wideo i ślady dla tego scenariusza są wyłączone.
+
+### Odzyskanie hasła
+
+Między logowaniem nazwą i adresem test prosi o reset dla tego samego konta CI. Proces testu dopuszcza jedno takie żądanie z testowym tokenem. Czyta wiadomość ze skrzynki stagingu, sprawdza temat, treść, domenę, ścieżkę i typ linku. Weryfikację linku i zapis hasła wykonuje strona. Lokalnie jednorazowość i zmianę hasła symuluje atrapa.

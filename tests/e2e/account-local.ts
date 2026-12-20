@@ -12,6 +12,7 @@ window.turnstile = {
 
 type Calls = {path: string; body: Record<string, unknown>}[];
 export async function backend(page: Page, {busyElsewhere = false, autoConfirm = false} = {}) {
+  const used = new Set<string>();
   const calls: Calls = [];
   const state = {password: 'Dobre-haslo-1', username: 'jan', email: 'jan@example.com', newEmail: null as string | null, busy: busyElsewhere};
   await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({contentType: 'text/javascript', body: TURNSTILE}));
@@ -38,10 +39,16 @@ export async function backend(page: Page, {busyElsewhere = false, autoConfirm = 
       case 'POST /functions/v1/contact':
         if (body.captcha_token !== 'tok') return json({ok: false, error: 'captcha_required'}, 400);
         return json({ok: true, ticket_number: 'TICKET-2026-0007', confirmation: true});
-      case 'POST /auth/v1/verify': return String(body.token_hash).startsWith('a') ? json(SESSION) : json({error_code: 'otp_expired'}, 403);
+      case 'POST /auth/v1/verify':
+        if (!String(body.token_hash).startsWith('a') || used.has(body.token_hash)) return json({error_code: 'otp_expired'}, 403);
+        if (body.type === 'recovery') used.add(body.token_hash);
+        return json(SESSION);
       case 'POST /auth/v1/logout': return route.fulfill({status: 204});
       case 'GET /auth/v1/user': return json({id: 'u1', email: state.email, new_email: state.newEmail});
-      case 'PUT /auth/v1/user': if (body.email) state.newEmail = String(body.email); return json({id: 'u1', email: state.email});
+      case 'PUT /auth/v1/user':
+        if (body.password) state.password = String(body.password);
+        if (body.email) state.newEmail = String(body.email);
+        return json({id: 'u1', email: state.email});
       case 'GET /rest/v1/profiles': return json([{username: state.username, email: state.email, language: 'pl'}]);
       case 'PATCH /rest/v1/profiles': return route.fulfill({status: 204});
       case 'POST /rest/v1/rpc/account_set_username': state.username = String(body.p_username); return json({ok: true, username: body.p_username});

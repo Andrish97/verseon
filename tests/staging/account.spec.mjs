@@ -2,12 +2,12 @@
 import {randomBytes} from 'node:crypto';
 import {TURNSTILE_TEST_SITEKEY} from '../../packages/core/src/index.ts';
 import {expect} from '@playwright/test';
-import {API, CAPTCHA, ciEmail, configured, fn, password} from './lib.mjs';
+import {API, CAPTCHA, ciEmail, configured, fn, password, SITE, siteLink, waitMail, deleteMails} from './lib.mjs';
 import {local, login, open, site, test} from './site-fixture.mjs';
 
 test.use({screenshot: 'off', trace: 'off', video: 'off'});
 
-test('rejestracja, wylogowanie i powrót nazwą oraz adresem', async ({page}) => {
+test('rejestracja, logowanie nazwą, reset hasła i powrót adresem', async ({page}) => {
   const username = 'ci_ui' + randomBytes(5).toString('hex');
   const email = ciEmail(username.replace('_', ''));
   const pass = password() + '9';
@@ -15,7 +15,7 @@ test('rejestracja, wylogowanie i powrót nazwą oraz adresem', async ({page}) =>
     const {backend} = await import('../e2e/account-local.ts');
     await backend(page, {autoConfirm: true});
   } else {
-    if (!configured || API !== 'https://api-test.verseon.app') throw new Error('Wymagany staging i Access CI');
+    if (!configured || SITE !== site || API !== 'https://api-test.verseon.app') throw new Error('Wymagany staging i Access CI');
     // Oficjalny klucz testowy tylko w tej karcie. Skrypt i widżet dostarcza Cloudflare.
     await page.addInitScript(key => {
       if (location.origin !== 'https://test.verseon.app') return;
@@ -27,15 +27,16 @@ test('rejestracja, wylogowanie i powrót nazwą oraz adresem', async ({page}) =>
       }, true);
     }, TURNSTILE_TEST_SITEKEY);
     // Access pozostaje w procesie testu. Przekazujemy bez zmian tylko żądania własnego konta.
-    const allowed = new Set(['signup', username, email]);
-    await page.route(API + '/functions/v1/auth/{signup,login}', async route => {
+    const allowed = new Set(['signup', 'reset', username, email]);
+    await page.route(API + '/functions/v1/auth/{signup,login,reset}', async route => {
       const req = route.request();
       if (req.method() !== 'POST' || req.headers().origin !== site) return route.abort();
       const body = req.postDataJSON();
-      const signup = req.url().endsWith('/signup');
-      const own = signup ? body.email === email && body.username === username : [username, email].includes(body.login);
-      if (!own || body.captcha_token !== CAPTCHA || !allowed.delete(signup ? 'signup' : body.login)) return route.abort();
-      const result = await fn(signup ? '/auth/signup' : '/auth/login', body);
+      const action = req.url().split('/').pop();
+      const own = action === 'signup' ? body.email === email && body.username === username
+        : action === 'reset' ? body.login === email : [username, email].includes(body.login);
+      if (!own || body.captcha_token !== CAPTCHA || !allowed.delete(action === 'login' ? body.login : action)) return route.abort();
+      const result = await fn('/auth/' + action, body);
       await route.fulfill({status: result.status, json: result.json,
         headers: {'Access-Control-Allow-Origin': site, 'Access-Control-Allow-Credentials': 'true'}});
     });
@@ -67,12 +68,53 @@ test('rejestracja, wylogowanie i powrót nazwą oraz adresem', async ({page}) =>
   await ready();
   await button('Załóż konto').click();
   await checkAndLeave();
-  for (const identifier of [username, email]) {
+  const signIn = async (identifier, secret) => {
     await enter.click();
     await field(login).fill(identifier);
-    await field('Hasło').fill(pass);
+    await field('Hasło').fill(secret);
     await ready();
     await button('Zaloguj').click();
     await checkAndLeave();
+  };
+  await signIn(username, pass);
+
+  await enter.click();
+  await button('Nie pamiętam hasła').click();
+  await field(login).fill(email);
+  await ready();
+  await button('Wyślij link').click();
+  await expect(page.getByText(/Jeśli konto istnieje, link jest już w skrzynce/)).toBeVisible();
+
+  let link = site + '/login/reset/?token_hash=' + 'a'.repeat(40) + '&type=recovery';
+  if (!local) {
+    const mail = await waitMail(email);
+    try {
+      expect(mail.subject).toContain('Reset hasła');
+      expect(/ustaw nowe hasło/i.test(mail.html || mail.text)).toBe(true);
+      const url = siteLink(mail, '/login/reset/');
+      expect(url.searchParams.get('type')).toBe('recovery');
+      link = url.href;
+    } finally {
+      await deleteMails([mail.id]);
+    }
   }
+  // Nie umieszczaj adresu z tokenem w diagnostyce goto.
+  const follow = () => page.evaluate(href => location.assign(href), link);
+  await follow();
+  const next = password() + '9';
+  await field('Nowe hasło').fill(next);
+  await field('Powtórz hasło').fill(pass);
+  await button('Zapisz hasło').click();
+  await expect(page.getByText('Hasła się różnią.')).toBeVisible();
+  await field('Powtórz hasło').fill(next);
+  await button('Zapisz hasło').click();
+  await expect(page.getByText('Hasło zmienione. Jesteś zalogowany.')).toBeVisible();
+  await page.getByRole('link', {name: 'Przejdź do konta'}).click();
+  await button('Wyloguj').click();
+  await expect(enter).toBeVisible();
+  await follow();
+  await expect(page.getByText('Link do zmiany hasła wygasł albo został już użyty.')).toBeVisible();
+  await expect(field('Nowe hasło')).toHaveCount(0);
+  await page.goto('/pl/');
+  await signIn(email, next);
 });
