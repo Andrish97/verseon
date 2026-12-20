@@ -78,7 +78,7 @@ test('ustawienia konta: nazwa, adres z anulowaniem, hasło, usunięcie', async (
   await page.getByTestId('pass-save').click();
   await expect(page.getByTestId('pass-msg')).toContainText('Hasło zmienione');
   await page.getByTestId('delete-open').click();
-  await page.getByTestId('delete-password').fill('Dobre-haslo-1');
+  await page.getByTestId('delete-password').fill('Nowe-haslo-12');
   await page.getByTestId('delete-modal').getByRole('button', {name: 'Usuń na zawsze'}).click();
   await expect(page).toHaveURL(/\/login\/\?deleted=1$/);
   expect(calls.some(c => c.path === '/functions/v1/delete-account')).toBe(true);
