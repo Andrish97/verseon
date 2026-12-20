@@ -1,5 +1,7 @@
 # Przekazanie · 2026-12-20
 
+**Krok 8j.3 · Zoho i Brevo.** Na polecenie właściciela sprawdzić oba transporty bardzo oszczędnie, po jednej wiadomości. Po potwierdzeniu działania dalsze testy na atrapach.
+
 **Krok 8j.2 · ograniczone próby wysyłki.** Właściciel pozwala na rzeczywiste próby w liczbie potrzebnej do weryfikacji. Uruchamiać celowo, bez codziennej wysyłki i automatycznych ponowień. Wdrożenie produkcyjne wymaga osobnej zgody.
 
 **Krok 8j.1 · sprawdzenie poczty na prośbę właściciela.** Sprawdzono kolejność i limity w kodzie. Zwykła poczta transakcyjna działa z ograniczeniami według [ADR-004](decyzje/004-poczta.md). Zasady prób doprecyzowano w kroku 8j.2.
