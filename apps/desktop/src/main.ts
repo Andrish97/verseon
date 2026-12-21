@@ -1,4 +1,4 @@
-import {app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, protocol, screen, session, shell} from 'electron';
+import {app, BrowserWindow, ipcMain, Menu, nativeTheme, net, protocol, screen, session, shell} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {channelConfig, TOOL_WINDOWS, type DisplayInfo, type Plan, type ToolWindow} from '@verseon/core';
@@ -9,6 +9,7 @@ import {cleanupAssets} from './data/assets';
 import {SqlitePlanRepository} from './data/plans';
 import {LanHost} from './lan/host';
 import {menuTemplate, parseAppMenu, startTemplate} from './menu';
+import {askStartupError, startupErrorResponse, startupLang} from './startup-error';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -60,6 +61,8 @@ const webPreferences = () => ({
 });
 
 let mainWindow: BrowserWindow | null = null;
+/** Start po otwarciu danych; wcześniej (okno błędu startu) zamknięcie okien nie kończy aplikacji. */
+let started = false;
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280,
@@ -123,16 +126,35 @@ app.on('second-instance', () => {
   }
 });
 
-void app.whenReady().then(() => {
-  // Lokalne dane (§16.1) w katalogu danych kanału: bez internetu i bez konta. Błąd bazy zatrzymuje start z komunikatem.
-  let workspace: Workspace;
-  try {
-    workspace = Workspace.open(app.getPath('userData'));
-  } catch (e) {
-    dialog.showErrorBox('VerseOn', `Nie można otworzyć danych aplikacji (${(e as Error).message}).`);
-    app.exit(1);
-    return;
+/** Lokalne dane przy starcie; przy błędzie pyta w oknie błędu startu, aż się uda albo użytkownik zamknie. */
+async function openWorkspace(): Promise<Workspace | null> {
+  const root = app.getPath('userData');
+  for (;;) {
+    try {
+      return Workspace.open(root);
+    } catch (e) {
+      const choice = await askStartupError(startupLang(app.getLocale()), (e as Error).message, () => { void shell.openPath(root); });
+      if (choice === 'close') return null;
+    }
   }
+}
+
+void app.whenReady().then(async () => {
+  // Lokalne dane (§16.1) w katalogu danych kanału: bez internetu i bez konta. Błąd bazy zatrzymuje start z komunikatem.
+  // Paczka interfejsu w app:// (także strona okna błędu startu, więc przed otwarciem danych).
+  const webRoot = join(__dirname, 'web');
+  protocol.handle('app', async request => {
+    const startupPage = startupErrorResponse(request.url);
+    if (startupPage) return startupPage;
+    const file = resolveAppPath(webRoot, request.url);
+    if (!file) return new Response(null, {status: 404});
+    const response = await net.fetch(pathToFileURL(file).href);
+    if (!response.ok) return new Response(null, {status: 404});
+    return new Response(response.body, {headers: {'Content-Type': contentType(file), 'X-Content-Type-Options': 'nosniff'}});
+  });
+  // Błąd: własne okno (ADR-009) z ponowieniem, folderem danych i zamknięciem.
+  const workspace = await openWorkspace();
+  if (!workspace) { app.exit(1); return; }
   // Magazyn plików (VO-029): resztki przerwanych importów znikają w tle, nie opóźniając startu.
   void cleanupAssets(workspace).catch(() => null);
   app.on('will-quit', () => workspace.close());
@@ -142,14 +164,6 @@ void app.whenReady().then(() => {
   ipcMain.handle('plans:list', (_e, template: unknown) => plans.listPlans({template: template === true}));
   ipcMain.handle('plans:get', (_e, id: unknown) => plans.getPlan(String(id ?? '')));
   ipcMain.handle('plans:save', (_e, plan: unknown) => plans.savePlan(plan as Plan));
-  const webRoot = join(__dirname, 'web');
-  protocol.handle('app', async request => {
-    const file = resolveAppPath(webRoot, request.url);
-    if (!file) return new Response(null, {status: 404});
-    const response = await net.fetch(pathToFileURL(file).href);
-    if (!response.ok) return new Response(null, {status: 404});
-    return new Response(response.body, {headers: {'Content-Type': contentType(file), 'X-Content-Type-Options': 'nosniff'}});
-  });
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ipcMain.handle('displays:list', () => listDisplays());
   // Menu aplikacji (ADR-009): domyślne menu Electrona (przeładowanie, narzędzia dewelopera, angielskie napisy) znika;
@@ -188,6 +202,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('lan:grant', (_e, label: unknown, scope: unknown, outputId: unknown) => lan.grant(label, scope, outputId));
   ipcMain.handle('lan:revoke', (_e, grantId: unknown) => lan.revoke(String(grantId ?? '')));
   ipcMain.handle('app:info', () => ({channel: config.channel, version: app.getVersion(), platform: process.platform}));
+  started = true;
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -195,5 +210,6 @@ void app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  // Okno błędu startu zamyka się przed głównym: o końcu decyduje wtedy openWorkspace.
+  if (process.platform !== 'darwin' && started) app.quit();
 });

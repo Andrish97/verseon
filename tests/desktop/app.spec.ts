@@ -260,3 +260,27 @@ test('serwer LAN tylko po włączeniu: kod z mostu, token przez sieć, odwołani
   expect(await win.evaluate(() => window.verseon!.lan.stop())).toMatchObject({running: false});
   await expect(claim(grant.code)).rejects.toThrow();
 });
+
+test('błąd danych przy starcie: własne okno w języku interfejsu, ponowienie po naprawie otwiera aplikację (ADR-009)', async () => {
+  await app.close();
+  const broken = mkdtempSync(join(tmpdir(), 'verseon-e2e-broken-'));
+  writeFileSync(join(broken, 'database'), 'plik zamiast katalogu bazy');
+  const packaged = process.env.VERSEON_APP_PATH;
+  app = await electron.launch({
+    ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
+    env: {...process.env, VERSEON_USER_DATA: broken, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin},
+  });
+  const box = await app.firstWindow();
+  await expect(box.getByRole('heading')).toHaveText('Nie można uruchomić VerseOn');
+  await expect(box.getByRole('link')).toHaveText(['Pokaż folder danych', 'Zamknij', 'Spróbuj ponownie']);
+  await box.screenshot({path: 'tests/test-results/desktop-blad-startu.png'});
+  // Ponowienie bez naprawy: to samo okno z błędem.
+  const [again] = await Promise.all([app.waitForEvent('window'), box.getByRole('link', {name: 'Spróbuj ponownie'}).click()]);
+  await expect(again.getByRole('heading')).toHaveText('Nie można uruchomić VerseOn');
+  rmSync(join(broken, 'database'));
+  const [main] = await Promise.all([app.waitForEvent('window'), again.getByRole('link', {name: 'Spróbuj ponownie'}).click()]);
+  await expect(main.getByTestId('modes')).toBeVisible();
+  expect(existsSync(join(broken, 'database', 'workspace.sqlite'))).toBe(true);
+  await app.close();
+  rmSync(broken, {recursive: true, force: true});
+});
