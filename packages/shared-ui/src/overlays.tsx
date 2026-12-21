@@ -1,14 +1,15 @@
 import {createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './icon';
+import {MenuList, focusFirstItem, type MenuItem} from './menu-list';
 import {useI18n} from './i18n';
+export type {MenuItem} from './menu-list';
 import {clamp, EDGE_PAD, placeDropdown, placementStyle, type Placement} from './position';
 import {useDeviceProfile} from './device-react';
 import {guardState, type GuardRule, type GuardState} from './device';
 import type {MessageKey} from '@verseon/i18n';
 
-export interface MenuItem {id: string; label: string; icon?: string; danger?: boolean; disabled?: boolean}
-/** Menu pod przyciskiem (role menu): strzałki, Home/End, Enter, Escape wraca do przycisku; klik poza menu zamyka. */
+/** Menu pod przyciskiem (role menu): lista jak w menu kontekstowym (MenuList), Escape wraca do przycisku; klik poza menu zamyka. */
 /** text: napis obok ikony przycisku (np. „Pobierz”); bez niego sam przycisk z ikoną. */
 export function Menu({label, icon = 'more', text, items, onSelect, align = 'end', testId}: {label: string; icon?: string; text?: string; items: MenuItem[]; onSelect: (id: string) => void; align?: 'start' | 'end'; testId?: string}) {
   const [open, setOpen] = useState(false);
@@ -22,7 +23,7 @@ export function Menu({label, icon = 'more', text, items, onSelect, align = 'end'
     setPlace(placeDropdown(btn.current.getBoundingClientRect(), {width: m.width, height: m.height}, {w: innerWidth, h: innerHeight}, align));
   }, [open, align]);
   // Fokus dopiero, gdy menu jest już widoczne w docelowym miejscu.
-  useEffect(() => { if (open && place) menu.current?.querySelector<HTMLElement>('.menu-item:not(:disabled)')?.focus(); }, [open, place]);
+  useEffect(() => { if (open && place) focusFirstItem(menu.current); }, [open, place]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) close(); };
@@ -32,14 +33,6 @@ export function Menu({label, icon = 'more', text, items, onSelect, align = 'end'
     window.addEventListener('resize', onScroll);
     return () => { document.removeEventListener('pointerdown', onDown); window.removeEventListener('scroll', onScroll, true); window.removeEventListener('resize', onScroll); };
   }, [open, close]);
-  const onKey = (e: React.KeyboardEvent) => {
-    const list = [...(menu.current?.querySelectorAll<HTMLElement>('.menu-item:not(:disabled)') ?? [])];
-    const i = list.indexOf(document.activeElement as HTMLElement);
-    const next = ({ArrowDown: (i + 1) % list.length, ArrowUp: (i - 1 + list.length) % list.length, Home: 0, End: list.length - 1} as Record<string, number>)[e.key];
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-    else if (e.key === 'Tab') close();
-    else if (next !== undefined) { e.preventDefault(); list[next]?.focus(); }
-  };
   return (
     <>
       <button ref={btn} type="button" className="btn sm" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} data-testid={testId}
@@ -47,14 +40,28 @@ export function Menu({label, icon = 'more', text, items, onSelect, align = 'end'
         <Icon name={icon} />{text && <span>{text}</span>}
       </button>
       {open && createPortal(
-        <div ref={menu} className="context-menu" role="menu" aria-label={label} style={{...placementStyle(place), visibility: place ? 'visible' : 'hidden'}} onKeyDown={onKey}>
-          {items.map(it => (
-            <button key={it.id} type="button" role="menuitem" className={'menu-item' + (it.danger ? ' is-danger' : '')} disabled={it.disabled}
-              onClick={() => { close(true); onSelect(it.id); }}>{it.icon && <Icon name={it.icon} />}<span>{it.label}</span></button>
-          ))}
-        </div>, document.body)}
+        <MenuList ref={menu} label={label} items={items} onClose={close} onSelect={it => { close(true); onSelect(it.id); }}
+          style={{...placementStyle(place), visibility: place ? 'visible' : 'hidden'}} />, document.body)}
     </>
   );
+}
+
+/**
+ * Treść podpowiedzi w trzech spójnych odmianach: sama nazwa; nazwa ze skrótem (data-tooltip-kbd, klawisz z prawej);
+ * nazwa z opisem albo powodem niedostępności w drugiej linii (data-tooltip-desc). Tekst przez textContent.
+ */
+function fillTooltip(el: HTMLElement, text: string, kbd: string | null, desc: string | null) {
+  el.replaceChildren();
+  el.classList.toggle('has-desc', !!desc);
+  const head = document.createElement('span');
+  head.className = 'tip-head';
+  const title = document.createElement('span');
+  title.className = 'tip-title';
+  title.textContent = text;
+  head.append(title);
+  if (kbd) { const k = document.createElement('kbd'); k.className = 'tip-kbd'; k.textContent = kbd; head.append(k); }
+  el.append(head);
+  if (desc) { const d = document.createElement('span'); d.className = 'tip-desc'; d.textContent = desc; el.append(d); }
 }
 
 /**
@@ -77,7 +84,7 @@ export function TooltipLayer() {
       const text = take(node);
       if (!text) return;
       active = node;
-      el.textContent = text;
+      fillTooltip(el, text, node.getAttribute('data-tooltip-kbd'), node.getAttribute('data-tooltip-desc'));
       el.hidden = false;
       const a = node.getBoundingClientRect();
       const m = el.getBoundingClientRect();
@@ -105,33 +112,40 @@ export function TooltipLayer() {
   return createPortal(<div ref={tip} className="app-tooltip" role="tooltip" hidden style={{position: 'fixed'}} />, document.body);
 }
 
-type ToastKind = 'info' | 'error';
+type ToastKind = 'ok' | 'info' | 'error';
 const ToastCtx = createContext<((message: string, kind?: ToastKind) => void) | null>(null);
 export const TOAST_MS = 3000;
+const TOAST_ICON: Record<ToastKind, string> = {ok: 'check', info: 'info', error: 'error'};
 /**
- * Jeden dymek komunikatu po akcji (.app-toast): nowy zastępuje poprzedni, zwykły znika po 3 s,
- * błąd zostaje do kliknięcia. Tylko tam, gdzie efektu akcji nie widać na ekranie.
+ * Jeden dymek komunikatu po akcji (.app-toast): ikona rodzaju i tekst, nowy zastępuje poprzedni. Zwykły (ok: udało się,
+ * info: wiadomość) znika po 3 s, błąd zostaje do zamknięcia (X albo klik w dymek). Tylko tam, gdzie efektu akcji nie widać
+ * na ekranie. Najechanie myszą wstrzymuje znikanie.
  */
 export function ToastProvider({children}: {children: ReactNode}) {
+  const {t} = useI18n();
   const [state, setState] = useState<{text: string; kind: ToastKind; key: number} | null>(null);
   const [show, setShow] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const toast = useCallback((text: string, kind: ToastKind = 'info') => {
+  const arm = useCallback((kind: ToastKind) => { clearTimeout(timer.current); if (kind !== 'error') timer.current = setTimeout(() => setShow(false), TOAST_MS); }, []);
+  const toast = useCallback((text: string, kind: ToastKind = 'ok') => {
     if (!text.trim()) return;
-    clearTimeout(timer.current);
     setShow(false);
     setState(s => ({text, kind, key: (s?.key ?? 0) + 1}));
     requestAnimationFrame(() => setShow(true));
-    if (kind !== 'error') timer.current = setTimeout(() => setShow(false), TOAST_MS);
-  }, []);
+    arm(kind);
+  }, [arm]);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <ToastCtx.Provider value={toast}>
       {children}
       {state && createPortal(
-        <div className={'app-toast' + (show ? ' show' : '') + (state.kind === 'error' ? ' error' : '')} role={state.kind === 'error' ? 'alert' : 'status'}
-          aria-live={state.kind === 'error' ? 'assertive' : 'polite'} onClick={() => setShow(false)} data-testid="toast">
-          <span className="app-toast-text">{state.text}</span><span className="app-toast-close" aria-hidden="true">✕</span>
+        <div key={state.key} className={'app-toast is-' + state.kind + (show ? ' show' : '')} role={state.kind === 'error' ? 'alert' : 'status'}
+          aria-live={state.kind === 'error' ? 'assertive' : 'polite'} data-testid="toast" data-kind={state.kind}
+          onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={() => arm(state.kind)}
+          onClick={() => setShow(false)}>
+          <span className="app-toast-icon"><Icon name={TOAST_ICON[state.kind]} /></span>
+          <span className="app-toast-text">{state.text}</span>
+          {state.kind === 'error' && <button type="button" className="app-toast-close" aria-label={t('ui.close')} onClick={() => setShow(false)}><Icon name="close" /></button>}
         </div>, document.body)}
     </ToastCtx.Provider>
   );
