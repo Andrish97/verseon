@@ -8,7 +8,7 @@ Na polecenie właściciela własne menu kontekstowe w całym systemie według Ba
 
 Decyzja właściciela: w desktopie natywne są tylko przyciski okna, a menu aplikacji powstaje z rejestru akcji i rośnie razem z modułami ([ADR-009](decyzje/009-wyglad.md)). Zalążek: VerseOn (Ustawienia ⌘,), Edycja, Widok (tryby ⌘1–⌘4, Biblioteka ⌘5, Widoki ⌘6, pełny ekran), Okno, Pomoc (Instrukcja, Kontakt); bez domyślnego menu Electrona. Smoke desktopu 9/9 na Linuksie (xvfb), testy jednostkowe menu i rejestru.
 
-Przegląd elementów natywnych: zaznaczenie tekstu i kursor w złocie marki, pola uzupełnione przez przeglądarkę w kolorach motywu ze złotym paskiem, własne pole liczbowe `NumberField` (− pole +, klawiatura) zamiast natywnego w ustawieniach poczty panelu admina. Testy e2e web 55/55, kod startowy 108,3 z 110 kB.
+Przegląd elementów natywnych: zaznaczenie tekstu i kursor w złocie marki, pola uzupełnione przez przeglądarkę w kolorach motywu ze złotym paskiem, własne pole liczbowe `NumberField` (− pole +, klawiatura) zamiast natywnego w ustawieniach poczty panelu admina. Testy e2e web 55/55, kod startowy 108,3 z 110 kB. Wdrożone na staging (web i panel). Potem wyłączone natywne przeciąganie linków i obrazków oraz upuszczanie na okno (zgoda właściciela).
 
 ## 2026-12-20 · kolejność dostawców poczty
 
