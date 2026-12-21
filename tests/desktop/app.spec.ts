@@ -188,6 +188,16 @@ test('pisownia tylko w długich polach; menu pola z systemowym słowem idzie prz
   await contact.close();
 });
 
+test('powiadomienie systemu tylko przy schowanym oknie, treść sprawdzona (ADR-009)', async () => {
+  const win = await app.firstWindow();
+  await expect(win.evaluate(() => window.verseon!.notify({title: ''}))).rejects.toThrow(/Nieprawidłowe/);
+  await expect(win.evaluate(() => window.verseon!.notify({title: 'x'.repeat(121)}))).rejects.toThrow(/Nieprawidłowe/);
+  // Okno na wierzchu: bez powiadomienia (interfejs pokazuje swój dymek).
+  await app.evaluate(({BrowserWindow}) => { const w = BrowserWindow.getAllWindows().find(x => x.webContents.getURL().endsWith('/index.html'))!; w.show(); w.focus(); });
+  await expect.poll(() => app.evaluate(({BrowserWindow}) => BrowserWindow.getFocusedWindow() !== null)).toBe(true);
+  expect(await win.evaluate(() => window.verseon!.notify({title: 'Ekran 2 odłączony'}))).toBe(false);
+});
+
 test('preload udostępnia ekrany i wersję', async () => {
   const win = await app.firstWindow();
   await expect(win.getByTestId('displays')).toContainText(/ekr\./);
