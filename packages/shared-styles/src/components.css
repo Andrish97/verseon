@@ -657,6 +657,14 @@
     transition: border-color var(--dur-fast) ease;
   }
   .inp:focus { border-color: var(--g-35); }
+  /* Pole wypełnione przez przeglądarkę (decyzja właściciela 2026-12-21): nasze tło i tekst zamiast żółtego albo niebieskiego,
+     cienki złoty pasek z lewej mówi, że wpisała je przeglądarka. Tła autouzupełnienia nie da się zmienić, więc kryje je cień. */
+  .inp:is(:autofill, :-webkit-autofill) {
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 100vmax var(--btn-tint), inset 0 0 0 100vmax var(--under);
+    transition: background-color 600000s 0s, border-color var(--dur-fast) ease; /* Safari: tło przeglądarki nie wchodzi */
+  }
   /* Mały (paski narzędzi, filtry list): wysokość jak .btn.xs. */
   .inp.sm { height: 28px; padding: 4px 8px; border-radius: var(--r-sm); font-size: 12px; }
   /* Pole krótkiego kodu (strona „Podłącz”): duże cyfry o stałej szerokości, wyśrodkowane. */
