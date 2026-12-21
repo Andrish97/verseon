@@ -359,6 +359,16 @@ test('dodawanie plików: przycisk z oknem systemu, upuszczenie, lista z rozmiare
   await box.getByTestId('gallery-files-input').setInputFiles([{name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a')}, {name: 'b.txt', mimeType: 'text/plain', buffer: Buffer.from('b')}]);
   await expect(box.getByRole('listitem')).toHaveCount(3);
   await expect(box.getByRole('button', {name: 'Dodaj plik'})).toHaveCount(0);
+  // Pełna lista: upuszczony plik nie trafia na listę, a przeglądarka go nie otwiera.
+  const full = await box.evaluate(el => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['x'], 'czwarty.txt'));
+    const e = new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dt});
+    el.querySelector('.file-list')!.dispatchEvent(e);
+    return e.defaultPrevented;
+  });
+  expect(full).toBe(true);
+  await expect(box.getByRole('listitem')).toHaveCount(3);
 });
 
 test('ikony z animacją: części i stany z rodzica', async ({page}) => {

@@ -43,16 +43,17 @@ export function FileDrop({files, onFiles, onRemove, multiple = true, accept, max
     const picked = [...(list ?? [])];
     if (picked.length) onFiles(multiple ? picked : picked.slice(0, 1));
   };
-  const hasFiles = (e: DragEvent) => [...e.dataTransfer.types].includes('Files');
-  const onEnter = (e: DragEvent) => { if (!hasFiles(e) || disabled || full) return; e.preventDefault(); depth.current++; setOver(true); };
-  const onOver = (e: DragEvent) => { if (!hasFiles(e) || disabled || full) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; };
+  // Pole przyjmuje tylko pliki, gdy jest miejsce i nic się nie przesyła. Domyślne zachowanie (przejście pod upuszczony
+  // link, otwarcie pliku) jest wyłączone zawsze, bo data-drop zdejmuje ochronę z useNoNativeDrag.
+  const accepts = (e: DragEvent) => [...e.dataTransfer.types].includes('Files') && !disabled && !full && !busy;
+  const onEnter = (e: DragEvent) => { e.preventDefault(); if (!accepts(e)) return; depth.current++; setOver(true); };
+  const onOver = (e: DragEvent) => { e.preventDefault(); e.dataTransfer.dropEffect = accepts(e) ? 'copy' : 'none'; };
   const onLeave = () => { depth.current = Math.max(0, depth.current - 1); if (!depth.current) setOver(false); };
   const onDrop = (e: DragEvent) => {
+    e.preventDefault();
     depth.current = 0;
     setOver(false);
-    if (!hasFiles(e) || disabled || full) return;
-    e.preventDefault();
-    take(e.dataTransfer.files);
+    if (accepts(e)) take(e.dataTransfer.files);
   };
   return (
     <div className="file-drop" data-drop data-over={over || undefined} data-full={full || undefined} aria-disabled={disabled || undefined}
