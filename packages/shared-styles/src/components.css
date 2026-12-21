@@ -2213,11 +2213,13 @@
 
   /* ── Dymek komunikatu po akcji (ToastProvider) ──────────────────
      Karta jak menu: ikona rodzaju w kolorze (ok, info, błąd), tekst z lewej, przy błędzie X. Wysuwa się od dołu. */
+  /* Położenie: prawy dolny róg (jak powiadomienia systemu), na wąskim ekranie na dole na całą szerokość. */
   .app-toast {
     position: fixed;
-    left: 50%;
+    right: calc(16px + env(safe-area-inset-right, 0px));
     bottom: calc(max(16px, var(--safe-bottom)) + 8px);
-    transform: translate(-50%, 10px) scale(.98);
+    transform: translateY(10px) scale(.98);
+    transform-origin: bottom right;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -2240,7 +2242,10 @@
     z-index: var(--z-toast);
     cursor: default;
   }
-  .app-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+  .app-toast.show { opacity: 1; transform: none; pointer-events: auto; }
+  @media (max-width: 600px) {
+    .app-toast { left: 12px; right: 12px; width: auto; max-width: none; transform-origin: bottom center; }
+  }
   .app-toast-icon { flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-pill); }
   .app-toast-icon .ico { width: 16px; height: 16px; }
   .app-toast.is-ok .app-toast-icon { color: var(--ok-text); background: var(--ok-tint); }
