@@ -626,5 +626,7 @@
   "auth.desktop.signup": "No account yet?",
   "auth.desktop.reset": "Forgot your password?",
   "account.desktop.signedIn": "You are signed in to this app.",
-  "account.desktop.signedOut": "The app works without an account. Sign in to use online services."
+  "account.desktop.signedOut": "The app works without an account. Sign in to use online services.",
+  "ctx.learn": "Add to dictionary",
+  "ctx.noSuggestions": "No suggestions"
 }

@@ -626,5 +626,7 @@
   "auth.desktop.signup": "Nie masz konta?",
   "auth.desktop.reset": "Nie pamiętasz hasła?",
   "account.desktop.signedIn": "Jesteś zalogowany w tej aplikacji.",
-  "account.desktop.signedOut": "Aplikacja działa bez konta. Zaloguj się, żeby korzystać z usług sieciowych."
+  "account.desktop.signedOut": "Aplikacja działa bez konta. Zaloguj się, żeby korzystać z usług sieciowych.",
+  "ctx.learn": "Dodaj do słownika",
+  "ctx.noSuggestions": "Brak podpowiedzi"
 }

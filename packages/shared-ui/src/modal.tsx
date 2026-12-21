@@ -173,13 +173,28 @@ interface Dialogs {confirm: (o?: Partial<Omit<DialogRequest, 'kind' | 'resolve'>
 const DialogCtx = createContext<Dialogs | null>(null);
 
 /** Okna „potwierdź” i „informacja” wywoływane z kodu: await confirm({...}) daje true albo false. */
-export function DialogProvider({children}: {children: ReactNode}) {
+/** Okienko systemu dla krótkich pytań (desktop na macOS, decyzja właściciela 2026-12-21): gotowe napisy, wynik „ok”. */
+export type NativeDialog = (r: {kind: 'confirm' | 'alert'; title: string; text?: string; ok: string; cancel?: string; danger?: boolean}) => Promise<boolean>;
+
+export function DialogProvider({children, native}: {children: ReactNode; native?: NativeDialog}) {
   const {t} = useI18n();
   const [req, setReq] = useState<DialogRequest | null>(null);
   const [open, setOpen] = useState(false);
+  const texts = useRef({t, native});
+  texts.current = {t, native};
+  const viaSystem = (kind: 'confirm' | 'alert', o: Partial<Omit<DialogRequest, 'kind' | 'resolve'>> = {}) => {
+    const {t: tr, native: sys} = texts.current;
+    return sys!({kind, danger: o.danger,
+      title: o.title ?? tr(kind === 'confirm' ? 'ui.confirm.title' : 'ui.alert.title'),
+      text: o.text ?? (kind === 'confirm' ? tr('ui.confirm.text') : undefined),
+      ok: o.ok ?? tr(kind === 'confirm' ? 'ui.yes' : 'ui.ok'),
+      cancel: kind === 'confirm' ? o.cancel ?? tr('ui.no') : undefined});
+  };
   const api = useRef<Dialogs>({
-    confirm: o => new Promise<boolean>(resolve => { setReq({kind: 'confirm', ...o, resolve}); setOpen(true); }),
-    alert: o => new Promise<void>(resolve => { setReq({kind: 'alert', ...o, resolve: () => resolve()}); setOpen(true); }),
+    confirm: o => texts.current.native ? viaSystem('confirm', o)
+      : new Promise<boolean>(resolve => { setReq({kind: 'confirm', ...o, resolve}); setOpen(true); }),
+    alert: o => texts.current.native ? viaSystem('alert', o).then(() => undefined)
+      : new Promise<void>(resolve => { setReq({kind: 'alert', ...o, resolve: () => resolve()}); setOpen(true); }),
   });
   const finish = (value: string | null) => { setOpen(false); req?.resolve(value === 'ok'); };
   return (

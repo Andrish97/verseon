@@ -9,6 +9,7 @@ import {cleanupAssets} from './data/assets';
 import {SqlitePlanRepository} from './data/plans';
 import {LanHost} from './lan/host';
 import {menuTemplate, parseAppMenu, startTemplate} from './menu';
+import {askStartupError, parseMessageBox, startupErrorResponse, startupLang} from './startup-error';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -39,27 +40,37 @@ const local = (v: string | undefined) => (v && /^http:\/\/127\.0\.0\.1:\d{2,5}$/
 const siteUrl = local(process.env.VERSEON_TEST_SITE) ?? config.siteUrl;
 const apiUrl = local(process.env.VERSEON_TEST_API) ?? config.apiUrl;
 
+/** Barwy okna z tokenów motywu (--bg, --text): tło przed pierwszą klatką i nakładka przycisków okna. */
+const WINDOW_COLORS = {dark: {bg: '#050914', fg: '#e8edf7'}, light: {bg: '#f3f0e8', fg: '#161b28'}} as const;
+type WindowTheme = keyof typeof WINDOW_COLORS;
+/** Ostatni motyw zgłoszony przez interfejs; nowe okna startują w nim. Przed pierwszym zgłoszeniem: motyw systemu. */
+let windowTheme: WindowTheme | null = null;
+const currentColors = () => WINDOW_COLORS[windowTheme ?? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')];
+
 /** Pasek aplikacji jest paskiem tytułu okna (ADR-009, ADR-014): macOS przyciski w lewym rogu, Windows i Linux nakładka systemowa. */
 const titleBar = () => (process.platform === 'darwin'
   ? {titleBarStyle: 'hiddenInset' as const}
-  : {titleBarStyle: 'hidden' as const, titleBarOverlay: {color: '#050914', symbolColor: '#e8edf7', height: 40}});
+  : {titleBarStyle: 'hidden' as const, titleBarOverlay: {color: currentColors().bg, symbolColor: currentColors().fg, height: 40}});
 const webPreferences = () => ({
   preload: join(__dirname, 'preload.cjs'),
   contextIsolation: true,
   sandbox: true,
   nodeIntegration: false,
   webSecurity: true,
-  spellcheck: false,
+  // Pisownia (ADR-009) tylko w polach z atrybutem spellcheck (długie teksty); interfejs wyłącza ją w <html>.
+  spellcheck: true,
 });
 
 let mainWindow: BrowserWindow | null = null;
+/** Start po otwarciu danych; wcześniej (okno błędu startu) zamknięcie okien nie kończy aplikacji. */
+let started = false;
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
     minWidth: 980,
     minHeight: 580,
-    backgroundColor: '#050914',
+    backgroundColor: currentColors().bg,
     title: config.productName,
     ...titleBar(),
     show: false,
@@ -84,7 +95,7 @@ function openToolWindow(kind: ToolWindow, lang: string) {
     height: kind === 'manual' ? 720 : kind === 'contact' ? 540 : kind === 'login' ? 460 : 560,
     minWidth: kind === 'login' ? 380 : 480,
     minHeight: 400,
-    backgroundColor: '#050914',
+    backgroundColor: currentColors().bg,
     title: config.productName,
     ...titleBar(),
     show: false,
@@ -99,6 +110,11 @@ function openToolWindow(kind: ToolWindow, lang: string) {
 }
 
 app.on('web-contents-created', (_event, contents) => {
+  // Menu kontekstowe rysuje interfejs; z systemu bierzemy tylko słowo i podpowiedzi pisowni w polu (ADR-009).
+  contents.on('context-menu', (_e, p) => {
+    if (!p.isEditable || !contents.getURL().startsWith(APP_ORIGIN + '/')) return;
+    contents.send('spell:menu', {x: p.x, y: p.y, word: p.misspelledWord, suggestions: p.dictionarySuggestions.slice(0, 5)});
+  });
   contents.on('will-navigate', (event, url) => {
     if (!url.startsWith(APP_ORIGIN + '/')) event.preventDefault();
   });
@@ -116,16 +132,35 @@ app.on('second-instance', () => {
   }
 });
 
-void app.whenReady().then(() => {
-  // Lokalne dane (§16.1) w katalogu danych kanału: bez internetu i bez konta. Błąd bazy zatrzymuje start z komunikatem.
-  let workspace: Workspace;
-  try {
-    workspace = Workspace.open(app.getPath('userData'));
-  } catch (e) {
-    dialog.showErrorBox('VerseOn', `Nie można otworzyć danych aplikacji (${(e as Error).message}).`);
-    app.exit(1);
-    return;
+/** Lokalne dane przy starcie; przy błędzie pyta w oknie błędu startu, aż się uda albo użytkownik zamknie. */
+async function openWorkspace(): Promise<Workspace | null> {
+  const root = app.getPath('userData');
+  for (;;) {
+    try {
+      return Workspace.open(root);
+    } catch (e) {
+      const choice = await askStartupError(startupLang(app.getLocale()), (e as Error).message, () => { void shell.openPath(root); });
+      if (choice === 'close') return null;
+    }
   }
+}
+
+void app.whenReady().then(async () => {
+  // Lokalne dane (§16.1) w katalogu danych kanału: bez internetu i bez konta. Błąd bazy zatrzymuje start z komunikatem.
+  // Paczka interfejsu w app:// (także strona okna błędu startu, więc przed otwarciem danych).
+  const webRoot = join(__dirname, 'web');
+  protocol.handle('app', async request => {
+    const startupPage = startupErrorResponse(request.url);
+    if (startupPage) return startupPage;
+    const file = resolveAppPath(webRoot, request.url);
+    if (!file) return new Response(null, {status: 404});
+    const response = await net.fetch(pathToFileURL(file).href);
+    if (!response.ok) return new Response(null, {status: 404});
+    return new Response(response.body, {headers: {'Content-Type': contentType(file), 'X-Content-Type-Options': 'nosniff'}});
+  });
+  // Błąd: własne okno (ADR-009) z ponowieniem, folderem danych i zamknięciem.
+  const workspace = await openWorkspace();
+  if (!workspace) { app.exit(1); return; }
   // Magazyn plików (VO-029): resztki przerwanych importów znikają w tle, nie opóźniając startu.
   void cleanupAssets(workspace).catch(() => null);
   app.on('will-quit', () => workspace.close());
@@ -135,20 +170,43 @@ void app.whenReady().then(() => {
   ipcMain.handle('plans:list', (_e, template: unknown) => plans.listPlans({template: template === true}));
   ipcMain.handle('plans:get', (_e, id: unknown) => plans.getPlan(String(id ?? '')));
   ipcMain.handle('plans:save', (_e, plan: unknown) => plans.savePlan(plan as Plan));
-  const webRoot = join(__dirname, 'web');
-  protocol.handle('app', async request => {
-    const file = resolveAppPath(webRoot, request.url);
-    if (!file) return new Response(null, {status: 404});
-    const response = await net.fetch(pathToFileURL(file).href);
-    if (!response.ok) return new Response(null, {status: 404});
-    return new Response(response.body, {headers: {'Content-Type': contentType(file), 'X-Content-Type-Options': 'nosniff'}});
-  });
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ipcMain.handle('displays:list', () => listDisplays());
   // Menu aplikacji (ADR-009): domyślne menu Electrona (przeładowanie, narzędzia dewelopera, angielskie napisy) znika;
   // właściwe podaje główne okno z rejestru akcji. Okna narzędziowe nie zmieniają menu.
   const mac = process.platform === 'darwin';
   Menu.setApplicationMenu(startTemplate(mac).length ? Menu.buildFromTemplate(startTemplate(mac)) : null);
+  // Motyw okna (ADR-009): przyciski okna i tło idą za motywem interfejsu, wybór użytkownika także za elementami systemu.
+  ipcMain.on('theme:set', (e, pref: unknown, theme: unknown) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    if (!win || (theme !== 'dark' && theme !== 'light') || !['auto', 'dark', 'light'].includes(String(pref))) return;
+    windowTheme = theme;
+    nativeTheme.themeSource = pref === 'auto' ? 'system' : (pref as WindowTheme);
+    const {bg, fg} = WINDOW_COLORS[theme];
+    win.setBackgroundColor(bg);
+    if (!mac) win.setTitleBarOverlay({color: bg, symbolColor: fg, height: 40});
+  });
+  // Pisownia (ADR-009): słowniki systemu (macOS, Windows). Linux pobrałby słowniki z sieci, więc tam pisownia jest wyłączona.
+  session.defaultSession.setSpellCheckerEnabled(process.platform !== 'linux');
+  if (process.platform === 'win32') {
+    const langs = ['pl', 'en-US', 'uk'].filter(l => session.defaultSession.availableSpellCheckerLanguages.includes(l));
+    if (langs.length) session.defaultSession.setSpellCheckerLanguages(langs);
+  }
+  // Krótkie pytania (useDialogs) na macOS jako arkusz systemu nad oknem; Windows i Linux zostają przy naszych.
+  ipcMain.handle('dialog:message', async (e, input: unknown) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    const r = parseMessageBox(input);
+    if (!mac || !win || !r) throw new Error('Nieprawidłowe okienko');
+    const buttons = r.kind === 'confirm' ? [r.ok, r.cancel ?? ''] : [r.ok];
+    const {response} = await dialog.showMessageBox(win, {type: r.danger ? 'warning' : r.kind === 'confirm' ? 'question' : 'info',
+      message: r.title, detail: r.text, buttons, defaultId: r.danger ? 1 : 0, cancelId: r.kind === 'confirm' ? 1 : 0, noLink: true});
+    return response === 0;
+  });
+  ipcMain.on('edit:paste', e => e.sender.paste());
+  ipcMain.on('spell:fix', (e, word: unknown) => { if (typeof word === 'string' && word.length <= 100) e.sender.replaceMisspelling(word); });
+  ipcMain.on('spell:learn', (e, word: unknown) => {
+    if (typeof word === 'string' && word.length <= 100 && !/\s/.test(word)) e.sender.session.addWordToSpellCheckerDictionary(word);
+  });
   ipcMain.handle('menu:set', (e, input: unknown) => {
     if (!mainWindow || e.sender !== mainWindow.webContents) return;
     const menu = parseAppMenu(input);
@@ -171,6 +229,7 @@ void app.whenReady().then(() => {
   ipcMain.handle('lan:grant', (_e, label: unknown, scope: unknown, outputId: unknown) => lan.grant(label, scope, outputId));
   ipcMain.handle('lan:revoke', (_e, grantId: unknown) => lan.revoke(String(grantId ?? '')));
   ipcMain.handle('app:info', () => ({channel: config.channel, version: app.getVersion(), platform: process.platform}));
+  started = true;
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -178,5 +237,6 @@ void app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  // Okno błędu startu zamyka się przed głównym: o końcu decyduje wtedy openWorkspace.
+  if (process.platform !== 'darwin' && started) app.quit();
 });

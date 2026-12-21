@@ -51,6 +51,9 @@
     overscroll-behavior: none; /* gasi biały bounce */
     transition: opacity var(--dur-slow) ease-in;
   }
+  /* Bez gumowego przewijania i odświeżania pociągnięciem w aplikacji i panelu (ADR-009). Strony z dokumentami
+     zostają przy zachowaniu przeglądarki; przewijane listy mają własne odbicie (overscroll-behavior: contain). */
+  html:has(.ws-grid, .admin-bar), html[data-desktop] { overscroll-behavior: none; }
   /* Korzeń aplikacji React przedłuża kolumnę body: stopka (.footer, margin-top: auto) stoi na dole każdej krótkiej strony. */
   #root { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
   html[data-page-redirect] body { opacity: 0; pointer-events: none; }
@@ -148,7 +151,7 @@
     text-decoration: underline;
   }
 
-  /* Ciemne paski przewijania (Safari/macOS, Chrome). */
+  /* Paski przewijania w barwach motywu (Safari/macOS, Chrome, Electron). */
   @supports selector(::-webkit-scrollbar) {
     *::-webkit-scrollbar { width: 12px; height: 12px; }
     *::-webkit-scrollbar-track,
@@ -160,6 +163,11 @@
       background-clip: padding-box;
     }
     *::-webkit-scrollbar-thumb:hover { background-color: var(--w-25); }
+  }
+  /* Firefox nie zna ::-webkit-scrollbar: te same barwy przez scrollbar-color, cienki pasek bez szarego tła.
+     Tylko tam, bo w Chrome scrollbar-color wyłączyłby zaokrąglony suwak z bloku wyżej. */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-color: var(--w-25) transparent; scrollbar-width: thin; }
   }
 
   html.pseudoFS body {

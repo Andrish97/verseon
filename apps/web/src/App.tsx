@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect, type ComponentType} from 'react';
-import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, ContextMenuLayer, WindowGuard, useDeviceAttributes} from '@verseon/shared-ui';
+import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, ContextMenuLayer, WindowGuard, useDeviceAttributes, useTheme, type NativeDialog, type SpellSource} from '@verseon/shared-ui';
 import type {PageId} from '@verseon/core';
 import {desktop} from './env';
 import {signOut} from './account/api';
@@ -53,15 +53,29 @@ function usePrefetch(page: PageId | null) {
   }, [page]);
 }
 
+/** Desktop: podpowiedzi pisowni z systemu w naszym menu kontekstowym (ADR-009). */
+const bridge = desktop();
+/** macOS: krótkie pytania jako arkusz systemu (decyzja właściciela 2026-12-21), Windows i Linux: nasze okna. */
+const nativeDialog: NativeDialog | undefined = bridge?.platform === 'darwin' ? r => bridge.messageBox(r) : undefined;
+const spell: SpellSource | undefined = bridge ? {onMenu: l => bridge.onSpellMenu(l), fix: w => bridge.spellFix(w), learn: w => bridge.spellLearn(w)} : undefined;
+
+/** Desktop: okno (przyciski okna, tło, elementy systemu) w motywie interfejsu (ADR-009). */
+function DesktopTheme() {
+  const {pref, theme} = useTheme();
+  useEffect(() => { desktop()?.setTheme(pref, theme); }, [pref, theme]);
+  return null;
+}
+
 export function App() {
   return (
     <I18nProvider>
       <ThemeProvider>
-        <DialogProvider>
+        <DialogProvider native={nativeDialog}>
           <ToastProvider>
             <Suspense fallback={null}><Page /></Suspense>
             <TooltipLayer />
-            <ContextMenuLayer />
+            <ContextMenuLayer spell={spell} paste={bridge ? () => bridge.paste() : undefined} />
+            <DesktopTheme />
           </ToastProvider>
         </DialogProvider>
       </ThemeProvider>

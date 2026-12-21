@@ -80,6 +80,25 @@ export interface DesktopBridge {
   setMenu(menu: AppMenuSection[]): Promise<void>;
   /** Wybór pozycji menu aplikacji (id z rejestru akcji). Zwraca funkcję wypisania. */
   onMenu(listener: (id: string) => void): () => void;
+  /**
+   * Motyw okna (ADR-009): tło i nakładka przycisków okna (Windows, Linux) w barwach motywu, a wybór użytkownika
+   * (auto, ciemny, jasny) także dla elementów systemu. Każde okno zgłasza swój motyw.
+   */
+  setTheme(pref: 'auto' | 'dark' | 'light', theme: 'dark' | 'light'): void;
+  /**
+   * Pisownia (ADR-009): w polach z pisownią system odsyła słowo spod kursora i podpowiedzi do naszego menu
+   * kontekstowego. fix podmienia słowo, learn dodaje je do słownika użytkownika. Zwraca funkcję wypisania.
+   */
+  onSpellMenu(listener: (m: {x: number; y: number; word: string; suggestions: string[]}) => void): () => void;
+  spellFix(word: string): void;
+  /**
+   * Krótkie pytanie jako okienko systemu (tylko macOS: arkusz spod paska okna; decyzja właściciela 2026-12-21).
+   * Wynik true dla przycisku ok.
+   */
+  messageBox(r: {kind: 'confirm' | 'alert'; title: string; text?: string; ok: string; cancel?: string; danger?: boolean}): Promise<boolean>;
+  /** Wklejenie schowka do pola z fokusem przez system (menu kontekstowe; strona nie czyta schowka). */
+  paste(): void;
+  spellLearn(word: string): void;
   /** Okno narzędziowe (ustawienia, instrukcja) jako natywne okno systemowe nad głównym (ADR-014). */
   openWindow(kind: ToolWindow, lang: string): Promise<void>;
   /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */

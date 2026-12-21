@@ -144,6 +144,67 @@ test('menu aplikacji z rejestru akcji: polskie napisy, tryby ze skrótami, bez n
   await expect(win.getByTestId('modes')).toHaveAttribute('data-value', 'bible');
 });
 
+test('okno w motywie interfejsu: tło, przyciski okna i elementy systemu (ADR-009)', async () => {
+  const win = await app.firstWindow();
+  await expect(win.getByTestId('modes')).toBeVisible();
+  // Interfejs zgłasza motyw po starcie: wybór „auto” zostawia systemowi.
+  await expect.poll(() => app.evaluate(({nativeTheme}) => nativeTheme.themeSource)).toBe('system');
+  const state = () => app.evaluate(({BrowserWindow, nativeTheme}) => ({bg: BrowserWindow.getAllWindows()[0]!.getBackgroundColor().toLowerCase(), source: nativeTheme.themeSource}));
+  await win.evaluate(() => window.verseon!.setTheme('light', 'light'));
+  await expect.poll(state).toEqual({bg: '#f3f0e8', source: 'light'});
+  await win.evaluate(() => window.verseon!.setTheme('dark', 'dark'));
+  await expect.poll(state).toEqual({bg: '#050914', source: 'dark'});
+  // Śmieci z interfejsu nie zmieniają okna.
+  await win.evaluate(() => (window.verseon!.setTheme as (a: unknown, b: unknown) => void)('x', 'blue'));
+  await win.waitForTimeout(200);
+  expect(await state()).toEqual({bg: '#050914', source: 'dark'});
+  await win.evaluate(() => window.verseon!.setTheme('auto', document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'));
+});
+
+test('pisownia tylko w długich polach; menu pola z systemowym słowem idzie przez nasze menu (ADR-009)', async () => {
+  const win = await app.firstWindow();
+  const [contact] = await Promise.all([app.waitForEvent('window', {predicate: p => p.url().includes('#/okno/contact')}), win.evaluate(() => window.verseon!.openWindow('contact', 'pl'))]);
+  const body = contact.getByTestId('contact-body');
+  await expect(body).toBeVisible();
+  expect(await contact.evaluate(() => [document.documentElement.spellcheck, (document.querySelector('[data-testid=contact-subject]') as HTMLElement).spellcheck])).toEqual([false, false]);
+  expect(await body.evaluate(el => (el as HTMLTextAreaElement).spellcheck)).toBe(true);
+  // Prawy klik w polu z pisownią: system odsyła słowo (na Linuksie bez słowników puste), menu ma pozycje pola.
+  await body.fill('Pieśń');
+  await body.click({button: 'right'});
+  const menu = contact.getByRole('menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem', {name: /Wklej/})).toBeVisible();
+  await contact.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  // Pole krótkie: od razu nasze menu, bez systemu.
+  await contact.getByTestId('contact-subject').click({button: 'right'});
+  await expect(menu.getByRole('menuitem', {name: /Wklej/})).toBeVisible();
+  await contact.keyboard.press('Escape');
+  // Pole e-mail (bez API zaznaczenia): Wklej z menu wkleja przez system.
+  await app.evaluate(({clipboard}) => clipboard.writeText('jan@example.com'));
+  await contact.getByTestId('contact-email').click({button: 'right'});
+  await menu.getByRole('menuitem', {name: /Wklej/}).click();
+  await expect(contact.getByTestId('contact-email')).toHaveValue('jan@example.com');
+  await contact.close();
+});
+
+test('krótkie pytania: na macOS arkusz systemu, gdzie indziej nasze okno (decyzja 2026-12-21)', async () => {
+  const win = await app.firstWindow();
+  if (process.platform === 'darwin') {
+    // Arkusz systemu blokuje automat: podmiana showMessageBox zapisuje pytanie i wybiera pierwszy przycisk.
+    await app.evaluate(({dialog}) => {
+      const g = globalThis as {asked?: unknown[]};
+      g.asked = [];
+      dialog.showMessageBox = (async (...a: unknown[]) => { g.asked!.push(a[1]); return {response: 0, checkboxChecked: false}; }) as typeof dialog.showMessageBox;
+    });
+    expect(await win.evaluate(() => window.verseon!.messageBox({kind: 'confirm', title: 'Usunąć plan?', ok: 'Usuń', cancel: 'Anuluj', danger: true}))).toBe(true);
+    expect(await app.evaluate(() => (globalThis as {asked?: unknown[]}).asked)).toEqual([expect.objectContaining({message: 'Usunąć plan?', buttons: ['Usuń', 'Anuluj'], cancelId: 1, defaultId: 1})]);
+  } else {
+    await expect(win.evaluate(() => window.verseon!.messageBox({kind: 'alert', title: 'x', ok: 'OK'}))).rejects.toThrow(/Nieprawidłowe/);
+  }
+  await expect(win.evaluate(() => window.verseon!.messageBox({kind: 'prompt', title: 'x', ok: 'OK'} as never))).rejects.toThrow(/Nieprawidłowe/);
+});
+
 test('preload udostępnia ekrany i wersję', async () => {
   const win = await app.firstWindow();
   await expect(win.getByTestId('displays')).toContainText(/ekr\./);
@@ -242,4 +303,30 @@ test('serwer LAN tylko po włączeniu: kod z mostu, token przez sieć, odwołani
   expect((await fetch(`${started.origin}/api/v1/session`, {headers: {authorization: `Bearer ${token}`}})).status).toBe(401);
   expect(await win.evaluate(() => window.verseon!.lan.stop())).toMatchObject({running: false});
   await expect(claim(grant.code)).rejects.toThrow();
+});
+
+test('błąd danych przy starcie: własne okno w języku interfejsu, ponowienie po naprawie otwiera aplikację (ADR-009)', async () => {
+  // macOS: okienko systemu (decyzja właściciela 2026-12-21), którego automat nie kliknie.
+  test.skip(process.platform === 'darwin', 'na macOS systemowe okienko');
+  await app.close();
+  const broken = mkdtempSync(join(tmpdir(), 'verseon-e2e-broken-'));
+  writeFileSync(join(broken, 'database'), 'plik zamiast katalogu bazy');
+  const packaged = process.env.VERSEON_APP_PATH;
+  app = await electron.launch({
+    ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
+    env: {...process.env, VERSEON_USER_DATA: broken, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin},
+  });
+  const box = await app.firstWindow();
+  await expect(box.getByRole('heading')).toHaveText('Nie można uruchomić VerseOn');
+  await expect(box.getByRole('link')).toHaveText(['Pokaż folder danych', 'Zamknij', 'Spróbuj ponownie']);
+  await box.screenshot({path: 'tests/test-results/desktop-blad-startu.png'});
+  // Ponowienie bez naprawy: to samo okno z błędem.
+  const [again] = await Promise.all([app.waitForEvent('window'), box.getByRole('link', {name: 'Spróbuj ponownie'}).click()]);
+  await expect(again.getByRole('heading')).toHaveText('Nie można uruchomić VerseOn');
+  rmSync(join(broken, 'database'));
+  const [main] = await Promise.all([app.waitForEvent('window'), again.getByRole('link', {name: 'Spróbuj ponownie'}).click()]);
+  await expect(main.getByTestId('modes')).toBeVisible();
+  expect(existsSync(join(broken, 'database', 'workspace.sqlite'))).toBe(true);
+  await app.close();
+  rmSync(broken, {recursive: true, force: true});
 });

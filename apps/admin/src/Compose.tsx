@@ -68,7 +68,7 @@ export function Compose({defaults, onCancel, onSent}: {defaults: ComposeDefaults
             options={[{value: 'pl', label: LANG_LABELS.pl, icon: 'flag-pl'}, {value: 'en', label: LANG_LABELS.en, icon: 'lang-en'}, {value: 'uk', label: LANG_LABELS.uk, icon: 'flag-ua'}]} />
         </div>
         <Field label={t('admin.compose.body')}>
-          {({id}) => <textarea ref={area} id={id} className="inp compose-text" rows={12} value={body} onChange={e => setBody(e.target.value)} data-testid="compose-body" />}
+          {({id}) => <textarea ref={area} id={id} className="inp compose-text" rows={12} spellCheck value={body} onChange={e => setBody(e.target.value)} data-testid="compose-body" />}
         </Field>
         <div className="compose-files">
           {files.map(f => (

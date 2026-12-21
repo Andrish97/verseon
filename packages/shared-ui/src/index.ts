@@ -1,7 +1,7 @@
 export {Icon, iconNames, isAnimatedIcon} from './icon';
 export {I18nProvider, LangSwitcher, useI18n, initialLang, langTag, LANG_STORAGE_KEY} from './i18n';
 export {Select, type SelectOption} from './select';
-export {Modal, DialogProvider, useDialogs, type ModalAction} from './modal';
+export {Modal, DialogProvider, useDialogs, type ModalAction, type NativeDialog} from './modal';
 export {Button, Field, NumberField, SearchField, Checkbox, ToggleGroup, Tabs, TabsCard, tabFromUrl, EmptyState, type ToggleOption, type TabItem} from './controls';
 export {Menu, TooltipLayer, ToastProvider, useToast, TOAST_MS, Drawer, BlockingScreen, WindowGuard, type MenuItem, type BlockingAction} from './overlays';
 export {useDeviceProfile, useDeviceAttributes, useGuardState} from './device-react';
@@ -16,6 +16,6 @@ export {Splitter, useStoredWidth} from './splitter';
 export {useFitBar} from './fitbar';
 export {OutputCard, type OutputCardData} from './output';
 export {MenuList, type MenuItem as MenuListItem} from './menu-list';
-export {ContextMenuLayer, useContextMenu, copyText, LONG_PRESS_MS, type ContextItem} from './context-menu';
+export {ContextMenuLayer, useContextMenu, copyText, LONG_PRESS_MS, type ContextItem, type SpellSource} from './context-menu';
 export {ActionButton, actionMenuItems, actionState, runAction, useActionShortcuts, type Action, type ActionState} from './actions';
 export {formatShortcut, formatAccelerator, matchShortcut, isMacPlatform, isContextMenuKey, shortcutsBlocked, type Shortcut} from './shortcuts';

@@ -16,6 +16,16 @@ const bridge: DesktopBridge = {
     void ipcRenderer.invoke('login:captcha-state').then(ready => listener(ready === true));
     return () => { ipcRenderer.removeListener('login:captcha', handler); };
   },
+  onSpellMenu: listener => {
+    const handler = (_e: unknown, m: {x: number; y: number; word: string; suggestions: string[]}) => listener(m);
+    ipcRenderer.on('spell:menu', handler);
+    return () => { ipcRenderer.removeListener('spell:menu', handler); };
+  },
+  messageBox: r => ipcRenderer.invoke('dialog:message', r) as Promise<boolean>,
+  paste: () => ipcRenderer.send('edit:paste'),
+  spellFix: word => ipcRenderer.send('spell:fix', word),
+  spellLearn: word => ipcRenderer.send('spell:learn', word),
+  setTheme: (pref, theme) => ipcRenderer.send('theme:set', pref, theme),
   setMenu: (menu: AppMenuSection[]) => ipcRenderer.invoke('menu:set', menu) as Promise<void>,
   onMenu: listener => {
     const handler = (_e: unknown, id: unknown) => listener(String(id));
