@@ -58,7 +58,7 @@ export function ContactDialog({open, onClose, inline = false}: {open: boolean; o
             {({id}) => <input id={id} className="inp" value={subject} maxLength={200} onChange={e => setSubject(e.target.value)} data-testid="contact-subject" />}
           </Field>
           <Field label={t('contact.body')} hint={t('contact.bodyHint')}>
-            {({id, describedBy}) => <textarea id={id} className="inp" rows={6} value={body} maxLength={5000} aria-describedby={describedBy}
+            {({id, describedBy}) => <textarea id={id} className="inp" rows={6} spellCheck value={body} maxLength={5000} aria-describedby={describedBy}
               onChange={e => setBody(e.target.value)} data-testid="contact-body" />}
           </Field>
           {open && <Captcha ref={captcha} action="contact" onToken={setToken} testId="contact-captcha" />}

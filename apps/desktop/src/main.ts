@@ -57,7 +57,8 @@ const webPreferences = () => ({
   sandbox: true,
   nodeIntegration: false,
   webSecurity: true,
-  spellcheck: false,
+  // Pisownia (ADR-009) tylko w polach z atrybutem spellcheck (długie teksty); interfejs wyłącza ją w <html>.
+  spellcheck: true,
 });
 
 let mainWindow: BrowserWindow | null = null;
@@ -109,6 +110,11 @@ function openToolWindow(kind: ToolWindow, lang: string) {
 }
 
 app.on('web-contents-created', (_event, contents) => {
+  // Menu kontekstowe rysuje interfejs; z systemu bierzemy tylko słowo i podpowiedzi pisowni w polu (ADR-009).
+  contents.on('context-menu', (_e, p) => {
+    if (!p.isEditable || !contents.getURL().startsWith(APP_ORIGIN + '/')) return;
+    contents.send('spell:menu', {x: p.x, y: p.y, word: p.misspelledWord, suggestions: p.dictionarySuggestions.slice(0, 5)});
+  });
   contents.on('will-navigate', (event, url) => {
     if (!url.startsWith(APP_ORIGIN + '/')) event.preventDefault();
   });
@@ -179,6 +185,16 @@ void app.whenReady().then(async () => {
     const {bg, fg} = WINDOW_COLORS[theme];
     win.setBackgroundColor(bg);
     if (!mac) win.setTitleBarOverlay({color: bg, symbolColor: fg, height: 40});
+  });
+  // Pisownia (ADR-009): słowniki systemu (macOS, Windows). Linux pobrałby słowniki z sieci, więc tam pisownia jest wyłączona.
+  session.defaultSession.setSpellCheckerEnabled(process.platform !== 'linux');
+  if (process.platform === 'win32') {
+    const langs = ['pl', 'en-US', 'uk'].filter(l => session.defaultSession.availableSpellCheckerLanguages.includes(l));
+    if (langs.length) session.defaultSession.setSpellCheckerLanguages(langs);
+  }
+  ipcMain.on('spell:fix', (e, word: unknown) => { if (typeof word === 'string' && word.length <= 100) e.sender.replaceMisspelling(word); });
+  ipcMain.on('spell:learn', (e, word: unknown) => {
+    if (typeof word === 'string' && word.length <= 100 && !/\s/.test(word)) e.sender.session.addWordToSpellCheckerDictionary(word);
   });
   ipcMain.handle('menu:set', (e, input: unknown) => {
     if (!mainWindow || e.sender !== mainWindow.webContents) return;

@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect, type ComponentType} from 'react';
-import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, ContextMenuLayer, WindowGuard, useDeviceAttributes, useTheme} from '@verseon/shared-ui';
+import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, ContextMenuLayer, WindowGuard, useDeviceAttributes, useTheme, type SpellSource} from '@verseon/shared-ui';
 import type {PageId} from '@verseon/core';
 import {desktop} from './env';
 import {signOut} from './account/api';
@@ -53,6 +53,10 @@ function usePrefetch(page: PageId | null) {
   }, [page]);
 }
 
+/** Desktop: podpowiedzi pisowni z systemu w naszym menu kontekstowym (ADR-009). */
+const bridge = desktop();
+const spell: SpellSource | undefined = bridge ? {onMenu: l => bridge.onSpellMenu(l), fix: w => bridge.spellFix(w), learn: w => bridge.spellLearn(w)} : undefined;
+
 /** Desktop: okno (przyciski okna, tło, elementy systemu) w motywie interfejsu (ADR-009). */
 function DesktopTheme() {
   const {pref, theme} = useTheme();
@@ -68,7 +72,7 @@ export function App() {
           <ToastProvider>
             <Suspense fallback={null}><Page /></Suspense>
             <TooltipLayer />
-            <ContextMenuLayer />
+            <ContextMenuLayer spell={spell} />
             <DesktopTheme />
           </ToastProvider>
         </DialogProvider>

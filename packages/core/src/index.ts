@@ -85,6 +85,13 @@ export interface DesktopBridge {
    * (auto, ciemny, jasny) także dla elementów systemu. Każde okno zgłasza swój motyw.
    */
   setTheme(pref: 'auto' | 'dark' | 'light', theme: 'dark' | 'light'): void;
+  /**
+   * Pisownia (ADR-009): w polach z pisownią system odsyła słowo spod kursora i podpowiedzi do naszego menu
+   * kontekstowego. fix podmienia słowo, learn dodaje je do słownika użytkownika. Zwraca funkcję wypisania.
+   */
+  onSpellMenu(listener: (m: {x: number; y: number; word: string; suggestions: string[]}) => void): () => void;
+  spellFix(word: string): void;
+  spellLearn(word: string): void;
   /** Okno narzędziowe (ustawienia, instrukcja) jako natywne okno systemowe nad głównym (ADR-014). */
   openWindow(kind: ToolWindow, lang: string): Promise<void>;
   /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */

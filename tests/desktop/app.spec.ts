@@ -161,6 +161,27 @@ test('okno w motywie interfejsu: tło, przyciski okna i elementy systemu (ADR-00
   await win.evaluate(() => window.verseon!.setTheme('auto', document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'));
 });
 
+test('pisownia tylko w długich polach; menu pola z systemowym słowem idzie przez nasze menu (ADR-009)', async () => {
+  const win = await app.firstWindow();
+  const [contact] = await Promise.all([app.waitForEvent('window', {predicate: p => p.url().includes('#/okno/contact')}), win.evaluate(() => window.verseon!.openWindow('contact', 'pl'))]);
+  const body = contact.getByTestId('contact-body');
+  await expect(body).toBeVisible();
+  expect(await contact.evaluate(() => [document.documentElement.spellcheck, (document.querySelector('[data-testid=contact-subject]') as HTMLElement).spellcheck])).toEqual([false, false]);
+  expect(await body.evaluate(el => (el as HTMLTextAreaElement).spellcheck)).toBe(true);
+  // Prawy klik w polu z pisownią: system odsyła słowo (na Linuksie bez słowników puste), menu ma pozycje pola.
+  await body.fill('Pieśń');
+  await body.click({button: 'right'});
+  const menu = contact.getByRole('menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem', {name: /Wklej/})).toBeVisible();
+  await contact.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  // Pole krótkie: od razu nasze menu, bez systemu.
+  await contact.getByTestId('contact-subject').click({button: 'right'});
+  await expect(menu.getByRole('menuitem', {name: /Wklej/})).toBeVisible();
+  await contact.close();
+});
+
 test('preload udostępnia ekrany i wersję', async () => {
   const win = await app.firstWindow();
   await expect(win.getByTestId('displays')).toContainText(/ekr\./);

@@ -31,6 +31,16 @@ export function useContextMenu<E extends HTMLElement>(items: Provider) {
   }, []);
 }
 
+/**
+ * Podpowiedzi pisowni z systemu (desktop): przeglądarka nie daje ich stronie, Electron tak. W polu z pisownią
+ * warstwa nie blokuje zdarzenia contextmenu, a proces główny odsyła słowo i podpowiedzi; menu pokazuje je na górze.
+ */
+export interface SpellSource {
+  onMenu(listener: (m: {x: number; y: number; word: string; suggestions: string[]}) => void): () => void;
+  fix(word: string): void;
+  learn(word: string): void;
+}
+
 export const LONG_PRESS_MS = 500;
 export const LONG_PRESS_MOVE = 10;
 const SCROLL_GRACE_MS = 250;
@@ -47,7 +57,7 @@ function findProvider(target: Element | null): {el: Element; provider: Provider}
 }
 
 /** Warstwa menu kontekstowego: jedna na aplikację, obok podpowiedzi i dymków (w ToastProvider). */
-export function ContextMenuLayer() {
+export function ContextMenuLayer({spell}: {spell?: SpellSource} = {}) {
   useNoNativeDrag();
   const {t} = useI18n();
   const toast = useToast();
@@ -113,6 +123,8 @@ export function ContextMenuLayer() {
       // Systemowe menu edycji zostaje: na dotyku w każdym polu (uchwyty zaznaczenia), wszędzie w polach bez API
       // zaznaczenia (email, number), w których nie da się odtworzyć zaznaczenia dla Wytnij, Kopiuj i Wklej.
       if (editable(target) && (touch || !hasSelectionApi(target))) return;
+      // Desktop, pole z pisownią: menu otworzy odpowiedź procesu głównego ze słowem i podpowiedziami.
+      if (spell && editable(target) && target.spellcheck && e.button === 2) return;
       // Dotyk: menu otwiera nasze przytrzymanie; systemowe (Android) tylko połykamy.
       if (touch) { e.preventDefault(); return; }
       e.preventDefault();
@@ -190,6 +202,22 @@ export function ContextMenuLayer() {
       window.removeEventListener('blur', onBlur);
     };
   }, [show, hide]);
+
+  useEffect(() => spell?.onMenu(m => {
+    const field = document.activeElement;
+    if (!field || !editable(field)) return;
+    const own: ContextItem[] = m.word ? [
+      ...(m.suggestions.length
+        ? m.suggestions.map((w, i) => ({id: `spell.${i}`, label: w, group: 'spell', run: () => spell.fix(w)}))
+        : [{id: 'spell.none', label: t('ctx.noSuggestions'), group: 'spell', disabled: true, run: () => undefined}]),
+      {id: 'spell.learn', label: t('ctx.learn'), icon: 'plus', group: 'spell-learn', run: () => spell.learn(m.word)},
+    ] : [];
+    const items = [...own, ...defaults(field, false)];
+    openedAt.current = performance.now();
+    setClosing(false);
+    setPlace(null);
+    setOpen({items, x: m.x, y: m.y, sheet: document.documentElement.hasAttribute('data-sheet'), keyboard: false, back: field});
+  }), [spell, defaults, t]);
 
   useLayoutEffect(() => {
     if (!open || open.sheet || !menu.current) return;
