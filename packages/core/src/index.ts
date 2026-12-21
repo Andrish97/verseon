@@ -91,6 +91,11 @@ export interface DesktopBridge {
    */
   onSpellMenu(listener: (m: {x: number; y: number; word: string; suggestions: string[]}) => void): () => void;
   spellFix(word: string): void;
+  /**
+   * Krótkie pytanie jako okienko systemu (tylko macOS: arkusz spod paska okna; decyzja właściciela 2026-12-21).
+   * Wynik true dla przycisku ok.
+   */
+  messageBox(r: {kind: 'confirm' | 'alert'; title: string; text?: string; ok: string; cancel?: string; danger?: boolean}): Promise<boolean>;
   /** Wklejenie schowka do pola z fokusem przez system (menu kontekstowe; strona nie czyta schowka). */
   paste(): void;
   spellLearn(word: string): void;

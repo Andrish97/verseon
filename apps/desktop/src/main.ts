@@ -1,4 +1,4 @@
-import {app, BrowserWindow, ipcMain, Menu, nativeTheme, net, protocol, screen, session, shell} from 'electron';
+import {app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, protocol, screen, session, shell} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {channelConfig, TOOL_WINDOWS, type DisplayInfo, type Plan, type ToolWindow} from '@verseon/core';
@@ -9,7 +9,7 @@ import {cleanupAssets} from './data/assets';
 import {SqlitePlanRepository} from './data/plans';
 import {LanHost} from './lan/host';
 import {menuTemplate, parseAppMenu, startTemplate} from './menu';
-import {askStartupError, startupErrorResponse, startupLang} from './startup-error';
+import {askStartupError, parseMessageBox, startupErrorResponse, startupLang} from './startup-error';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -192,6 +192,16 @@ void app.whenReady().then(async () => {
     const langs = ['pl', 'en-US', 'uk'].filter(l => session.defaultSession.availableSpellCheckerLanguages.includes(l));
     if (langs.length) session.defaultSession.setSpellCheckerLanguages(langs);
   }
+  // Krótkie pytania (useDialogs) na macOS jako arkusz systemu nad oknem; Windows i Linux zostają przy naszych.
+  ipcMain.handle('dialog:message', async (e, input: unknown) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    const r = parseMessageBox(input);
+    if (!mac || !win || !r) throw new Error('Nieprawidłowe okienko');
+    const buttons = r.kind === 'confirm' ? [r.ok, r.cancel ?? ''] : [r.ok];
+    const {response} = await dialog.showMessageBox(win, {type: r.danger ? 'warning' : r.kind === 'confirm' ? 'question' : 'info',
+      message: r.title, detail: r.text, buttons, defaultId: r.danger ? 1 : 0, cancelId: r.kind === 'confirm' ? 1 : 0, noLink: true});
+    return response === 0;
+  });
   ipcMain.on('edit:paste', e => e.sender.paste());
   ipcMain.on('spell:fix', (e, word: unknown) => { if (typeof word === 'string' && word.length <= 100) e.sender.replaceMisspelling(word); });
   ipcMain.on('spell:learn', (e, word: unknown) => {
