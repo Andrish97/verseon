@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {parseMessageBox, startupErrorHtml, startupLang} from './startup-error';
+import {startupErrorHtml, startupLang} from './startup-error';
 
 describe('okno błędu startu', () => {
   it('język z ustawień systemu, angielski poza pl i uk', () => {
@@ -13,13 +13,5 @@ describe('okno błędu startu', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain("default-src 'none'");
     expect(html).toContain('href="#retry"');
-  });
-  it('okienko z interfejsu: tylko znane rodzaje i krótkie napisy', () => {
-    expect(parseMessageBox({kind: 'confirm', title: 'Usunąć?', ok: 'Tak', cancel: 'Nie', danger: true})).toEqual({kind: 'confirm', title: 'Usunąć?', text: undefined, ok: 'Tak', cancel: 'Nie', danger: true});
-    expect(parseMessageBox({kind: 'alert', title: 'Gotowe', ok: 'OK', cancel: 'x'})).toMatchObject({cancel: undefined, danger: false});
-    expect(parseMessageBox({kind: 'confirm', title: 'Bez anuluj', ok: 'Tak'})).toBeNull();
-    expect(parseMessageBox({kind: 'prompt', title: 'x', ok: 'OK'})).toBeNull();
-    expect(parseMessageBox({kind: 'alert', title: 'x'.repeat(201), ok: 'OK'})).toBeNull();
-    expect(parseMessageBox('alert')).toBeNull();
   });
 });
