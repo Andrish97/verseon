@@ -56,3 +56,5 @@ Galeria `#/ui` i testy `tests/e2e/ui.spec.ts`. Zrzuty galerii na komputerze i te
 ## Aktualizacja · 2026-12-21
 
 Właściciel zatwierdził księgę z ekranem i wyśrodkowanym symbolem odtwarzania. Na siatce 512 × 512 odstęp między stronami, dolna linia i odstęp od niej mają po 20 jednostek. Źródłem ikony aplikacji pozostaje `packages/shared-styles/brand/app-icon.svg`. Po uruchomieniu generatora skopiuj faviconę, ikony 192 i 512 oraz ikonę Apple z webu do `apps/admin/public/`. Awatar bez maski i okładka z tekstem zamienionym na krzywe są w `packages/shared-styles/brand/buycoffee/` w formatach SVG i PNG.
+
+Do domyślnego kadru BuyCoffee wybierz `avatar-upload.png` (1024 × 1024). Znak w tym pliku ma skalę 64,5%, żeby po przycięciu do koła zachować całe strony i dolny łuk. Plik `avatar.svg` zachowuje oryginalne proporcje bez dodatkowego marginesu.
