@@ -25,3 +25,14 @@ Specyfikacja: prawy panel pokazuje karty aktywnych **zwykłych** wyjść, każda
 ## Weryfikacja i powrót do tematu
 
 Zrzuty kolumny z 0–4 kartami w trzech językach i przy najmniejszym dopuszczonym oknie, bez uciętych kart. Test e2e kolejności (zapis i odczyt). Wracamy do tematu, gdy audyt Global albo runtime (§13, §15) zmieni model wyjść, albo gdy właściciel zechce więcej niż czterech kart.
+
+## 2026-12-21 · przypinanie kart (zasada właściciela)
+
+Właściciel doprecyzował, które wyjścia trafiają do kolumny. Zastępuje to „włączenie w kolumnie” z sekcji „Decyzja i skutki”.
+
+- **Przypięcie decyduje o kolumnie.** Każde wyjście ma pinezkę: w module Widoki przy wyjściu i na jego karcie w kolumnie „Wyjścia”. Kolumna pokazuje tylko przypięte. Cztery widać bez przewijania, dalsze przypięte są dostępne przewijaniem.
+- **Wyświetlanie nie zależy od przypięcia.** Enter i inne polecenia trafiają do wyjść według sprzężenia i wybranego celu (§3.3), także do wyjść nieprzypiętych.
+- **Połączenie i przypięcie to różne rzeczy.** Połączenie mówi, czy odbiornik jest podłączony (stan „rozłączone” na karcie). Przypięcie mówi tylko, czy karta stoi w kolumnie. Wyjście może być przypięte i rozłączone albo połączone i nieprzypięte.
+- Kolejność przypiętych kart dalej ustala operator (przeciągnięcie albo strzałki), zapis na koncie.
+
+Do potwierdzenia z właścicielem: czy odpięcie karty z kolumny jest dostępne także z jej menu kontekstowego i skrótem.

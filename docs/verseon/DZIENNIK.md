@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-21 · VO-022 · przypinanie wyjść w kolumnie
+
+Zasada właściciela: wyjście ma pinezkę w module Widoki i na karcie w kolumnie „Wyjścia”. Kolumna pokazuje tylko przypięte, cztery bez przewijania, dalsze z przewijaniem. Wyświetlanie nie zależy od przypięcia, a połączenie odbiornika to osobny stan. Zapis w [ui.md](ui.md) i [ADR-016](decyzje/016-kolumna-wyjscia.md). Kod bez zmian: pinezka powstanie z modułem Widoki.
+
 ## 2026-12-21 · VO-020 · ikona VerseOn i okładka
 
 Zaktualizowano ikony web, PWA, panelu i desktopu. W katalogu `packages/shared-styles/brand/buycoffee/` są pliki SVG i PNG awatara oraz okładki. Sprawdzono rozmiary PNG i zgodność ikon panelu z webem. Bez wydania.

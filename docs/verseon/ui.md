@@ -43,7 +43,8 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `NumberField` | Liczba w granicach (limity, minuty) | Przyciski − i + po bokach (przytrzymanie powtarza), strzałki o krok, PageUp/PageDown o 10 kroków, Home/End do granic. Wpisuje się same cyfry, wartość spoza granic wraca do najbliższej. Zamiast `input type=number`, którego natywne strzałki są ukryte |
 | `Checkbox` | Włącz/wyłącz z opisem | |
 | `EmptyState` | Pusta lista albo widok w przygotowaniu | |
-| `OutputCard` (`.output-list`) | Karta wyjścia w kolumnie „Wyjścia” (ADR-016), web i desktop | Nazwa, transporty (ikony `cable`, `lan`, `globe`), stan jako `.tag` (sprzężone, zamrożone, niezależne, wyczernione, rozłączone), podglądy „Teraz” i „Następnie” 16:9. W kolumnie cztery karty dzielą wysokość (`--output-card-h`), dalsze przewijaniem listy; za niska karta pokazuje sam „Teraz”. Galeria: zakładka „Wyjścia” |
+| `OutputCard` (`.output-list`) | Karta wyjścia w kolumnie „Wyjścia” (ADR-016), web i desktop | Nazwa, transporty (ikony `cable`, `lan`, `globe`), stan jako `.tag` (sprzężone, zamrożone, niezależne, wyczernione, rozłączone), podglądy „Teraz” i „Następnie” 16:9. W kolumnie są tylko wyjścia przypięte (pinezka): cztery karty dzielą wysokość (`--output-card-h`) bez przewijania, dalsze przypięte przewijaniem listy; za niska karta pokazuje sam „Teraz”. Galeria: zakładka „Wyjścia” |
+| Pinezka wyjścia | Przy każdym wyjściu w module Widoki i na każdej karcie w kolumnie „Wyjścia” (zasada właściciela 2026-12-21, ADR-016) | Przełącznik z ikoną pinezki (`aria-pressed`, podpowiedź „Przypnij do kolumny” / „Odepnij”) mówi, czy wyjście jest przypięte, czyli widoczne w kolumnie. Przypięcie decyduje tylko o miejscu w kolumnie: nie włącza, nie podłącza i nie wyłącza wyjścia. Wyświetlanie działa na wyjście tak samo, przypięte czy nie. Połączenie (odbiornik podłączony albo rozłączony, stan na karcie) to osobna rzecz i ma własne oznaczenie |
 
 ## Okna i warstwy
 
