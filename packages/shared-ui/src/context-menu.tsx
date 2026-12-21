@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {useNoNativeDrag} from './drag';
 import {createPortal} from 'react-dom';
 import {useI18n} from './i18n';
 import {editable} from './keyboard';
@@ -47,6 +48,7 @@ function findProvider(target: Element | null): {el: Element; provider: Provider}
 
 /** Warstwa menu kontekstowego: jedna na aplikację, obok podpowiedzi i dymków (w ToastProvider). */
 export function ContextMenuLayer() {
+  useNoNativeDrag();
   const {t} = useI18n();
   const toast = useToast();
   const [open, setOpen] = useState<Open | null>(null);

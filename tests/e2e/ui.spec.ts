@@ -318,6 +318,19 @@ for (const width of [800, 1400]) {
   });
 }
 
+test('bez natywnego przeciągania: link i upuszczenie na stronę zablokowane, pole tekstowe działa', async ({page}) => {
+  await tab(page, 'Menu i skróty');
+  const prevented = (id: string, type: string) => page.getByTestId(id).evaluate((el, type) => {
+    const e = new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: new DataTransfer()});
+    el.dispatchEvent(e);
+    return e.defaultPrevented;
+  }, type);
+  expect(await prevented('demo-link', 'dragstart')).toBe(true);
+  expect(await prevented('demo-input', 'dragstart')).toBe(false);
+  expect(await prevented('gallery-actions', 'drop')).toBe(true);
+  expect(await prevented('demo-input', 'drop')).toBe(false);
+});
+
 test('ikony z animacją: części i stany z rodzica', async ({page}) => {
   const row = page.getByTestId('gallery-anim');
   await expect(row.locator('svg[data-icon-animation]')).toHaveCount(5);
