@@ -1,6 +1,7 @@
 import {useState} from 'react';
+import type {MessageKey} from '@verseon/i18n';
 import {SAMPLE_OUTPUTS} from '@verseon/core';
-import {Brand, Button, Checkbox, Drawer, EmptyState, Field, Menu, Modal, OutputCard, SearchField, Select, TabsCard, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
+import {ActionButton, Brand, Button, NumberField, actionMenuItems, useActionShortcuts, useContextMenu, type Action, Checkbox, Drawer, EmptyState, Field, Menu, Modal, OutputCard, SearchField, Select, TabsCard, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
 
 /** Galeria komponentów (#/ui): podgląd na żywo, sceny zrzutów i testy e2e działania. */
 export function Gallery() {
@@ -13,6 +14,7 @@ export function Gallery() {
   const [query, setQuery] = useState('');
   const [name, setName] = useState('');
   const [check, setCheck] = useState(true);
+  const [count, setCount] = useState(3);
   const [modal, setModal] = useState<null | 'plain' | 'sheet'>(null);
   const [drawer, setDrawer] = useState(false);
   const [guard, setGuard] = useState(false);
@@ -31,7 +33,7 @@ export function Gallery() {
     <main className="wrap app-main gallery" data-testid="gallery">
       <h1 className="app-title">{t('gallery.title')}</h1>
       <TabsCard label={t('gallery.title')} value={tab} onChange={setTab} testId="gallery-tabs" className="gallery-card"
-        items={[{id: 'buttons', label: t('gallery.buttons')}, {id: 'fields', label: t('gallery.fields')}, {id: 'choices', label: t('gallery.choices')}, {id: 'windows', label: t('gallery.windows')}, {id: 'outputs', label: t('gallery.outputs')}]}>
+        items={[{id: 'buttons', label: t('gallery.buttons')}, {id: 'fields', label: t('gallery.fields')}, {id: 'choices', label: t('gallery.choices')}, {id: 'windows', label: t('gallery.windows')}, {id: 'actions', label: t('gallery.actions')}, {id: 'outputs', label: t('gallery.outputs')}]}>
 
       <section className="gallery-panel" hidden={tab !== 'buttons'} data-testid="gallery-buttons">
         <div className="btn-group">
@@ -61,6 +63,7 @@ export function Gallery() {
         <Field label={t('gallery.name')} hint={t('gallery.name.hint')} error={name ? undefined : t('gallery.name.error')}>
           {({id, describedBy, invalid}) => <input id={id} className="inp" value={name} aria-describedby={describedBy} aria-invalid={invalid} onChange={e => setName(e.target.value)} />}
         </Field>
+        <NumberField value={count} onChange={setCount} min={0} max={20} label={t('gallery.number')} testId="gallery-number" />
         <SearchField value={query} onChange={setQuery} testId="gallery-search" />
         {items.length ? <ul className="display-list" data-testid="gallery-results">{items.map(i => <li key={i.value}>{i.label}</li>)}</ul> : <EmptyState />}
       </section>
@@ -78,10 +81,14 @@ export function Gallery() {
           <Button onClick={() => setModal('sheet')} data-testid="open-sheet">{t('gallery.openSheet')}</Button>
           <Button onClick={async () => setResult(String(await dialogs.confirm({danger: true})))} data-testid="open-confirm">{t('gallery.confirm')}</Button>
           <Button onClick={() => toast(t('gallery.toastText'))} data-testid="open-toast">{t('gallery.toast')}</Button>
+          <Button onClick={() => toast(t('gallery.toastInfo'), 'info')} data-testid="open-toast-info">{t('gallery.toastInfoBtn')}</Button>
           <Button onClick={() => toast(t('gallery.toastError'), 'error')} data-testid="open-toast-error">{t('gallery.toastError')}</Button>
           <Button onClick={() => setDrawer(true)} data-testid="open-drawer">{t('gallery.drawer')}</Button>
           <Button onClick={() => setGuard(true)} data-testid="open-guard">{t('gallery.guard')}</Button>
         </div>
+      </section>
+      <section className="gallery-panel" hidden={tab !== 'actions'} data-testid="gallery-actions">
+        <ActionsDemo active={tab === 'actions'} onResult={setResult} />
       </section>
       <section className="gallery-panel" hidden={tab !== 'outputs'} data-testid="gallery-outputs">
         {/* Karta wyjścia (ADR-016) we wszystkich stanach, na danych testowych; w kolumnie aplikacji ta sama karta. */}
@@ -100,5 +107,52 @@ export function Gallery() {
         <div className="choice-list"><Button icon="close" onClick={() => setDrawer(false)}>{t('ui.close')}</Button></div>
       </Drawer>
     </main>
+  );
+}
+
+/** Stan pokazu rejestru akcji: lista pieśni z zaznaczeniem. */
+interface DemoCtx {selected: string | null; select: (id: string | null) => void; say: (text: string) => void}
+const DEMO_ITEMS = ['gallery.option1', 'gallery.option2', 'gallery.option3'] as const satisfies readonly MessageKey[];
+const needOne = (c: DemoCtx) => (c.selected ? true : 'gallery.selectOne' as const);
+
+/** Rejestr akcji pokazu: jeden wpis daje przycisk, pozycję menu, skrót i podpowiedź. */
+const DEMO_ACTIONS: Action<DemoCtx>[] = [
+  {id: 'demo.edit', label: 'gallery.edit', hint: 'gallery.editHint', icon: 'pencil', shortcut: {key: 'F2'}, menu: ['item'], group: 'edit', enabled: needOne, run: c => c.say('edit:' + c.selected)},
+  {id: 'demo.duplicate', label: 'gallery.duplicate', icon: 'duplicate', shortcut: {key: 'KeyD', mod: true}, menu: ['item'], group: 'edit', enabled: needOne, run: c => c.say('duplicate:' + c.selected)},
+  {id: 'demo.selectAll', label: 'gallery.selectAll', icon: 'select-all', shortcut: {key: 'KeyA', mod: true, shift: true}, menu: ['list'], group: 'select', run: c => c.say('selectAll')},
+  {id: 'demo.delete', label: 'gallery.delete', icon: 'trash', danger: true, shortcut: {key: 'Delete'}, menu: ['item'], group: 'danger', enabled: needOne, run: c => { c.say('delete:' + c.selected); c.select(null); }},
+];
+
+function ActionsDemo({active, onResult}: {active: boolean; onResult: (r: string) => void}) {
+  const {t} = useI18n();
+  const [selected, setSelected] = useState<string | null>(null);
+  const ctx: DemoCtx = {selected, select: setSelected, say: onResult};
+  useActionShortcuts(DEMO_ACTIONS, () => ctx, active);
+  // Prawy klik na niezaznaczonym wierszu najpierw go zaznacza (jak w Eksploratorze), menu dostaje nowy stan.
+  const listMenu = useContextMenu<HTMLUListElement>(({target}) => {
+    const row = target.closest<HTMLElement>('[data-item]')?.dataset.item ?? null;
+    if (row) setSelected(row);
+    return actionMenuItems(DEMO_ACTIONS, row ? 'item' : 'list', {...ctx, selected: row ?? selected}, t);
+  });
+  return (
+    <>
+      <div className="gallery-row" role="toolbar" aria-label={t('gallery.actions')} data-testid="demo-toolbar">
+        {DEMO_ACTIONS.map(a => <ActionButton key={a.id} action={a} ctx={ctx} />)}
+      </div>
+      <p className="hint">{t('gallery.ctxHint')}</p>
+      <ul ref={listMenu} className="choice-list demo-list" data-testid="demo-list">
+        {DEMO_ITEMS.map(k => (
+          <li key={k}><button type="button" className={'btn demo-row' + (selected === k ? ' is-selected' : '')} aria-pressed={selected === k} data-item={k}
+            onClick={() => setSelected(k)}>{t(k)}</button></li>
+        ))}
+      </ul>
+      <div className="gallery-row" data-testid="demo-tips">
+        <Button size="sm" title={t('gallery.tipPlain')}>{t('gallery.tipPlain')}</Button>
+        <button type="button" className="btn sm" data-tooltip={t('gallery.save')} data-tooltip-kbd="Ctrl+S">{t('gallery.tipKbd')}</button>
+        <button type="button" className="btn sm" data-tooltip={t('gallery.tipDesc')} data-tooltip-desc={t('gallery.tipDescText')}>{t('gallery.tipDesc')}</button>
+      </div>
+      <input className="inp" aria-label={t('gallery.name')} defaultValue={t('gallery.option1')} data-testid="demo-input" />
+      <a href="#/ui" className="gold" data-testid="demo-link">{t('gallery.link')}</a>
+    </>
   );
 }

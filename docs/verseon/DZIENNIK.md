@@ -2,6 +2,14 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-21 · menu kontekstowe, rejestr akcji, podpowiedzi i dymek
+
+Na polecenie właściciela własne menu kontekstowe w całym systemie według BaseExplorera Familijnej: rejestr akcji łączy przycisk, pozycję menu, skrót i podpowiedź. Menu otwiera prawy przycisk, klawisz Menu, Shift+F10 i przytrzymanie palcem (arkusz od dołu). Podpowiedzi w trzech odmianach, panel admina dostał tę samą warstwę zamiast dymków `title` przeglądarki. Dymek komunikatu przerobiony (ikona rodzaju, X przy błędzie) i przeniesiony do prawego dolnego rogu. Zasady jako wymóg w [ui.md](ui.md). Galeria `#/ui`: 24 testy e2e udane lokalnie (mysz, klawiatura, dotyk na tablecie), testy jednostkowe skrótów i rejestru. Kod startowy +4 kB gzip (107,4 z 110 kB). Zostaje przegląd pozostałych elementów natywnych.
+
+Decyzja właściciela: w desktopie natywne są tylko przyciski okna, a menu aplikacji powstaje z rejestru akcji i rośnie razem z modułami ([ADR-009](decyzje/009-wyglad.md)). Zalążek: VerseOn (Ustawienia ⌘,), Edycja, Widok (tryby ⌘1–⌘4, Biblioteka ⌘5, Widoki ⌘6, pełny ekran), Okno, Pomoc (Instrukcja, Kontakt); bez domyślnego menu Electrona. Smoke desktopu 9/9 na Linuksie (xvfb), testy jednostkowe menu i rejestru.
+
+Przegląd elementów natywnych: zaznaczenie tekstu i kursor w złocie marki, pola uzupełnione przez przeglądarkę w kolorach motywu ze złotym paskiem, własne pole liczbowe `NumberField` (− pole +, klawiatura) zamiast natywnego w ustawieniach poczty panelu admina. Testy e2e web 55/55, kod startowy 108,3 z 110 kB.
+
 ## 2026-12-20 · kolejność dostawców poczty
 
 Porównano migracje 0002 i 0010 z obsługą wysyłki. [ADR-004](decyzje/004-poczta.md) uwzględnia limity prób, dostawcę zapasowego i zgodę na ograniczone próby rzeczywiste obu dostawców i powrót do atrap.

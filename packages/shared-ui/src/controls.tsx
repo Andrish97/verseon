@@ -1,4 +1,4 @@
-import {useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode} from 'react';
+import {useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode} from 'react';
 import {Icon} from './icon';
 import {useI18n} from './i18n';
 
@@ -54,7 +54,7 @@ export function Checkbox({checked, onChange, label, hint, disabled, indeterminat
   );
 }
 
-export interface ToggleOption {value: string; label: string; icon?: string; title?: string}
+export interface ToggleOption {value: string; label: string; icon?: string; title?: string; /** Skrót w podpowiedzi (tekst z formatShortcut). */ kbd?: string}
 /**
  * Przełącznik kilku stanów (.toggle-group): wszystkie wartości widoczne, wybrana wyróżniona.
  * onChange może zwrócić false (lub rzucić), wtedy wybór się cofa; na czas zapisu grupa jest zablokowana.
@@ -70,7 +70,7 @@ export function ToggleGroup({value, options, onChange, label, size, testId}: {va
   return (
     <div className={'toggle-group' + (size ? ' toggle-group--' + size : '')} role="radiogroup" aria-label={label} data-value={value} data-testid={testId}>
       {options.map(o => (
-        <label key={o.value} className="toggle-item" title={o.title}>
+        <label key={o.value} className="toggle-item" title={o.kbd ? undefined : o.title} data-tooltip={o.kbd ? o.title : undefined} data-tooltip-kbd={o.kbd}>
           <input type="radio" name={name} value={o.value} checked={o.value === value} disabled={pending} aria-label={o.title}
             onChange={e => { if (e.target.checked) void choose(o.value); }} />
           <span className="toggle-slider">{o.icon && <Icon name={o.icon} />}<span className="toggle-label">{o.label}</span></span>
@@ -139,4 +139,50 @@ export function tabFromUrl(param: string, allowed: string[], fallback: string, s
 export function EmptyState({children, tile = false, inline = false}: {children?: ReactNode; tile?: boolean; inline?: boolean}) {
   const {t} = useI18n();
   return <div className={'empty-state' + (tile ? ' empty-state--tile' : '') + (inline ? ' empty-state--inline' : '')}>{children ?? t('ui.empty')}</div>;
+}
+
+/**
+ * Pole liczbowe (.num-field) zamiast systemowych strzałek: − pole +, wartość w granicach min i max.
+ * Klawiatura: ↑↓ o krok, PageUp/PageDown o 10 kroków, Home/End do granic. Przytrzymanie − albo + powtarza krok.
+ * Pole tekstowe z inputMode="numeric": wpisane znaki spoza cyfr znikają, pusta wartość wraca do min przy wyjściu.
+ */
+export function NumberField({value, onChange, min = 0, max = Number.MAX_SAFE_INTEGER, step = 1, label, unit, size, testId}: {value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; label: string; unit?: string; size?: 'sm'; testId?: string}) {
+  const {t} = useI18n();
+  const [text, setText] = useState(String(value));
+  const latest = useRef(value);
+  latest.current = value;
+  const repeat = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const input = useRef<HTMLInputElement>(null);
+  // Wartość z zewnątrz (np. „Przywróć”) trafia do pola, gdy nikt w nim nie pisze.
+  useEffect(() => { if (document.activeElement !== input.current) setText(String(value)); }, [value]);
+  useEffect(() => () => clearTimeout(repeat.current), []);
+  const clampV = (v: number) => Math.min(max, Math.max(min, v));
+  const commit = (v: number) => { const c = clampV(v); setText(String(c)); if (c !== latest.current) onChange(c); latest.current = c; };
+  const stop = () => clearTimeout(repeat.current);
+  const hold = (dir: 1 | -1) => {
+    commit(latest.current + dir * step);
+    const again = (delay: number) => { repeat.current = setTimeout(() => { commit(latest.current + dir * step); again(60); }, delay); };
+    again(400);
+  };
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    const by = ({ArrowUp: step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10} as Record<string, number>)[e.key];
+    if (by !== undefined) { e.preventDefault(); commit(latest.current + by); }
+    else if (e.key === 'Home') { e.preventDefault(); commit(min); }
+    else if (e.key === 'End' && max !== Number.MAX_SAFE_INTEGER) { e.preventDefault(); commit(max); }
+  };
+  return (
+    <span className={'num-field' + (size ? ' num-field--' + size : '')} data-testid={testId}>
+      <button type="button" className="num-step" tabIndex={-1} aria-label={t('ui.num.less')} disabled={value <= min}
+        onPointerDown={e => { e.preventDefault(); hold(-1); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+        onClick={e => { if (e.detail === 0) commit(value - step); }}><Icon name="minus" /></button>
+      <input className="num-input" type="text" inputMode="numeric" role="spinbutton" aria-label={label} aria-valuenow={value} aria-valuemin={min}
+        aria-valuemax={max === Number.MAX_SAFE_INTEGER ? undefined : max} ref={input} value={text} spellCheck={false}
+        onChange={e => { const v = e.target.value.replace(/[^\d]/g, ''); setText(v); if (v !== '') { const n = clampV(Number(v)); if (n !== latest.current) { latest.current = n; onChange(n); } } }}
+        onBlur={() => commit(text === '' ? min : Number(text))} onKeyDown={onKey} />
+      {unit && <span className="num-unit" aria-hidden="true">{unit}</span>}
+      <button type="button" className="num-step" tabIndex={-1} aria-label={t('ui.num.more')} disabled={value >= max}
+        onPointerDown={e => { e.preventDefault(); hold(1); }} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+        onClick={e => { if (e.detail === 0) commit(value + step); }}><Icon name="plus" /></button>
+    </span>
+  );
 }

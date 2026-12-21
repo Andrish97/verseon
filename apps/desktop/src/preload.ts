@@ -1,5 +1,5 @@
 import {contextBridge, ipcRenderer} from 'electron';
-import type {AppInfo, DesktopBridge, DesktopLoginResult, DisplayInfo, Grant, LanStatus, Plan, Scope, ToolWindow} from '@verseon/core';
+import type {AppInfo, AppMenuSection, DesktopBridge, DesktopLoginResult, DisplayInfo, Grant, LanStatus, Plan, Scope, ToolWindow} from '@verseon/core';
 
 // Wąskie API dla interfejsu. Bez dostępu do Node, plików ani dowolnego IPC.
 const bridge: DesktopBridge = {
@@ -15,6 +15,12 @@ const bridge: DesktopBridge = {
     // Widok mógł wydać token, zanim okno zaczęło słuchać: bieżący stan od razu.
     void ipcRenderer.invoke('login:captcha-state').then(ready => listener(ready === true));
     return () => { ipcRenderer.removeListener('login:captcha', handler); };
+  },
+  setMenu: (menu: AppMenuSection[]) => ipcRenderer.invoke('menu:set', menu) as Promise<void>,
+  onMenu: listener => {
+    const handler = (_e: unknown, id: unknown) => listener(String(id));
+    ipcRenderer.on('menu:action', handler);
+    return () => { ipcRenderer.removeListener('menu:action', handler); };
   },
   openWindow: (kind: ToolWindow, lang: string) => ipcRenderer.invoke('window:open', String(kind), String(lang)) as Promise<void>,
   data: () => ipcRenderer.invoke('data:info') as Promise<{schemaVersion: number}>,

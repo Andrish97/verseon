@@ -30,13 +30,15 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 |---|---|---|
 | `Button` / `.btn` | Każda czynność | Ikona i napis: `<Icon/><span>napis</span>` (odstęp daje styl). Warianty: `gold` (główna czynność ekranu, jedna), `danger` (usuwanie), `plain` (w tekście). Rozmiary `sm`, `xs`. `busy` w trakcie zapisu |
 | `.btn.icon` | Przycisk z samą ikoną | Zawsze `aria-label` i `title` |
-| `Menu` | Kilka czynności pod jednym przyciskiem | Np. „Pobierz”: aplikacja web, wersja dla systemu, inne systemy |
+| `Menu` | Kilka czynności pod jednym przyciskiem | Np. „Pobierz”: aplikacja web, wersja dla systemu, inne systemy. Ta sama lista (`MenuList`) co menu kontekstowe |
+| `ActionButton` | Przycisk czynności z rejestru akcji | Ikona, podpowiedź z nazwą, skrótem i opisem albo powodem niedostępności; niedostępny ma `aria-disabled` |
 | `Select` | Wybór jednej wartości z listy | `iconOnly` na pasku górnym (motyw, język) |
 | `ToggleGroup` | 2–5 wzajemnie wykluczających się opcji widocznych naraz | Np. Plan/Historia, status zgłoszeń. Ta sama wysokość i czcionka co pojedynczy przycisk (`--ctl-h`) |
 | `Tabs`, `TabsCard`, `tabFromUrl` | Przełączanie sekcji jednego ekranu | Zakładka w adresie (`param`), np. panel admina |
 | `Field`, `.inp` | Pole formularza | Etykieta, podpowiedź i błąd powiązane przez `aria` |
 | `.inp.code` | Krótki kod do wpisania (strona „Podłącz”) | Duże cyfry o stałej szerokości, wyśrodkowane; `inputMode="numeric"` |
 | `SearchField` | Filtrowanie listy | X czyści, Escape czyści |
+| `NumberField` | Liczba w granicach (limity, minuty) | Przyciski − i + po bokach (przytrzymanie powtarza), strzałki o krok, PageUp/PageDown o 10 kroków, Home/End do granic. Wpisuje się same cyfry, wartość spoza granic wraca do najbliższej. Zamiast `input type=number`, którego natywne strzałki są ukryte |
 | `Checkbox` | Włącz/wyłącz z opisem | |
 | `EmptyState` | Pusta lista albo widok w przygotowaniu | |
 | `OutputCard` (`.output-list`) | Karta wyjścia w kolumnie „Wyjścia” (ADR-016), web i desktop | Nazwa, transporty (ikony `cable`, `lan`, `globe`), stan jako `.tag` (sprzężone, zamrożone, niezależne, wyczernione, rozłączone), podglądy „Teraz” i „Następnie” 16:9. W kolumnie cztery karty dzielą wysokość (`--output-card-h`), dalsze przewijaniem listy; za niska karta pokazuje sam „Teraz”. Galeria: zakładka „Wyjścia” |
@@ -47,14 +49,29 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 |---|---|---|
 | `Modal` | Każde okno w aplikacji i na stronie | X i Escape zamykają, fokus w oknie. Szerokości: domyślna, `.modal--medium`, `.modal--narrow`, `size="doc"` dla dokumentów. `sheet`: na telefonie arkusz od dołu z przyciskami u góry |
 | `DialogProvider`, `useDialogs` | Potwierdzenie albo informacja wywołana z kodu | `await confirm({...})` |
-| `ToastProvider`, `useToast` | Krótki wynik czynności | Znika po 3 s, błąd zostaje do kliknięcia |
+| `ToastProvider`, `useToast` | Krótki wynik czynności, gdy efektu nie widać na ekranie | Karta z ikoną rodzaju: `ok` (domyślny, udało się), `info`, `error`. W prawym dolnym rogu (decyzja właściciela 2026-12-21), na wąskim ekranie na dole na całą szerokość. Zwykły znika po 3 s (najechanie wstrzymuje), błąd zostaje do zamknięcia X |
 | `Drawer` | Panel z boku nad treścią | Kolumna planu w trybie zasłonki: wysuwa się z lewej pod paskiem (`side="left" below`), pasek zostaje klikalny, Plan/Historia są w środku zasłonki tylko w tym trybie. Pasek: na szerokim oknie jeden przycisk trybu w stałym miejscu (wciśnięty: kolumna przypięta; inaczej zasłonka); w trybie zasłonki dodatkowo przycisk wysuń/schowaj (X przy wysuniętej). Wąskie okno to zawsze zasłonka, bez przycisku trybu |
 | `Splitter`, `useStoredWidth` | Rozdzielnik kolumn | Między kolumnami aplikacji i skrzynki panelu: linia 1 px od paska do dołu okna, chwyt szerszy od linii, przeciąganie i klawiatura (strzałki, Home, End) w granicach kolumny, dwuklik przywraca szerokość domyślną; szerokość zapamiętana w przeglądarce. Kolumny płaskie, bez ramek i odstępów między nimi |
 | `useFitBar` | Pasek górny bez kolumn | Pasek w trzech częściach zawsze się mieści: gdy pełne napisy nie wchodzą, same ikony z podpowiedziami (`data-compact`). Panel admina; aplikacja mierzy każdą część osobno |
 | `.drawer` (szuflada układu) | Spis lub panel, który na wąskim ekranie się chowa | Na komputerze stoi w układzie, ≤ 980 px wysuwa się z lewej |
-| `TooltipLayer` | Podpowiedzi z `title` | Raz na aplikację |
+| `TooltipLayer` | Każda podpowiedź (aplikacja, strony, panel admina) | Raz na aplikację, przejmuje `title`, więc dymków przeglądarki nie ma. Trzy odmiany niżej |
+| `ContextMenuLayer` | Menu kontekstowe w całym systemie | Raz na aplikację, obok `TooltipLayer` w `ToastProvider`. Zasady niżej |
 | `.qr-scan` | Skaner kodu QR na telefonie i tablecie (strona „Podłącz”) | Obraz z aparatu na całym ekranie, X w rogu (`.qr-scan-close`) w strefie bezpiecznej |
 | Okna natywne (desktop) | Ustawienia, dokumenty (instrukcja, polityka, regulamin), kontakt, logowanie (małe okno z widokiem CAPTCHA pod formularzem, ADR-018) | `bridge.openWindow(rodzaj)`: osobne okno systemu z jego przyciskami i X, nasz tytuł na pasku; ta sama treść co `Modal` w web. Krótkie potwierdzenia (`useDialogs`) zostają oknami w oknie, jak systemowe arkusze potwierdzeń |
+
+## Czynności, skróty, menu kontekstowe i podpowiedzi (wymóg)
+
+Zasada właściciela 2026-12-21, wzorzec BaseExplorera Familijnej (`eeb2337f`, `web/bases/explorer/js`). Obowiązuje każdy nowy ekran: prawie wszystko da się zrobić z klawiatury, a każdej czynności klawiaturowej poza pisaniem odpowiada przycisk.
+
+- **Rejestr akcji (`Action`, `@verseon/shared-ui`).** Każdą czynność ekranu zapisujemy raz: `id`, `label`, `icon`, `shortcut`, `menu` (cele menu kontekstowego), `group`, `visible`, `enabled` (true albo klucz powodu), `run`. Przycisk (`ActionButton`), pozycja menu (`actionMenuItems`), skrót (`useActionShortcuts`) i podpowiedź czytają z tego wpisu. Nie wolno dodać skrótu bez przycisku ani przycisku bez wpisu w rejestrze, gdy czynność ma skrót.
+- **Skróty** po fizycznym klawiszu (`e.code`): ⌘ na Macu, Ctrl na Windows i Linuksie; zapis `formatShortcut` („Ctrl+Shift+N”, „⌘⇧N”). Milkną przy pisaniu w polu, w otwartym menu i przy otwartym oknie; przytrzymany klawisz nie powtarza czynności. Niedostępna czynność ze skrótu nic nie robi.
+- **Menu kontekstowe** (`useContextMenu`, `ContextMenuLayer`). Natywnego menu przeglądarki i Electrona nie pokazujemy. Otwierają je: prawy przycisk (macOS: też Ctrl+klik), klawisz Menu i Shift+F10 (przy elemencie z fokusem, fokus od razu na pierwszej pozycji i wraca po Escape), przytrzymanie palcem 0,5 s (ruch ponad 10 px anuluje). Na komputerze menu stoi przy kursorze i zawsze mieści się w oknie; w układzie arkuszy (`data-sheet`: dotyk, wąskie okno) wysuwa się od dołu z uchwytem jak okna. Pozycje: grupy z linią między nimi, skrót z prawej (na dotyku ukryty), niedostępne szare z powodem w podpowiedzi, „danger” na czerwono na końcu. Prawy klik na niezaznaczonym wierszu najpierw go zaznacza. W miejscu bez pozycji menu nie ma. Pozycje domyślne: pole tekstowe (Wytnij, Kopiuj, Wklej, Zaznacz wszystko; na dotyku oraz w polach bez API zaznaczenia, czyli `email` i `number`, zostaje systemowe menu edycji), zaznaczony tekst (Kopiuj), link (Otwórz, Kopiuj link). Shift + prawy przycisk zostawia menu przeglądarki (tłumacz, narzędzia dewelopera). Każda pozycja menu musi mieć też przycisk albo skrót poza menu.
+- **Podpowiedzi** w trzech spójnych odmianach z jednej warstwy: sama nazwa (`title` albo `data-tooltip`), nazwa ze skrótem (`data-tooltip-kbd`, klawisz z prawej), nazwa z opisem w drugiej linii (`data-tooltip-desc`, także powód niedostępności). Przycisk z samą ikoną zawsze ma podpowiedź; czynność ze skrótem zawsze go w niej pokazuje.
+
+- **Menu aplikacji desktopu** ([ADR-009](decyzje/009-wyglad.md)) czyta z tego samego rejestru (`appMenu`). Uzupełniamy je na bieżąco: nowa czynność z modułu trafia do rejestru, paska i menu w jednej zmianie.
+- **Natywne w desktopie są tylko przyciski okna** (zamknij, zwiń, powiększ). Wszystko inne rysujemy sami, tak samo w web i desktopie.
+
+Pokaz i testy: zakładka „Menu i skróty” w galerii `#/ui`, `tests/e2e/ui.spec.ts`, menu aplikacji w `tests/desktop/app.spec.ts`.
 
 ## Dokumenty
 

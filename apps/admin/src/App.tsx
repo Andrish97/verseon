@@ -2,7 +2,7 @@
 // Gdy API środowiska nie odpowiada (staging zatrzymany po testach: 502), jeden czytelny stan zamiast błędów w zakładkach.
 // Wygląd jak aplikacja (uwaga właściciela 2026-12-18): zakładki jako przyciski na górnym pasku, treść na całą szerokość, bez karty.
 import {useEffect, useRef, useState} from 'react';
-import {BlockingScreen, Brand, Button, DialogProvider, I18nProvider, Icon, ThemeProvider, ThemeSwitcher, ToastProvider, ToggleGroup, WindowGuard, tabFromUrl, useDeviceAttributes, useFitBar, useGuardState, useI18n} from '@verseon/shared-ui';
+import {BlockingScreen, Brand, Button, DialogProvider, I18nProvider, Icon, ThemeProvider, ThemeSwitcher, ToastProvider, ToggleGroup, TooltipLayer, ContextMenuLayer, WindowGuard, tabFromUrl, useDeviceAttributes, useFitBar, useGuardState, useI18n} from '@verseon/shared-ui';
 import {ApiError, get} from './api';
 import {ExclusionsTab} from './Exclusions';
 import {Mailbox} from './Mailbox';
@@ -15,8 +15,9 @@ const TABS = [{id: 'mail', icon: 'envelope'}, {id: 'exclusions', icon: 'filter'}
 // Panel po polsku (bez przełącznika języka); język wiadomości wybiera się przy pisaniu odpowiedzi.
 // Tylko komputer albo duży tablet, jak aplikacja (ADR-014): na telefonie blokada WindowGuard. Wyjątek: powiadomienia
 // (krok 6a) da się włączyć na telefonie z ekranu blokady, bo tam przydają się najbardziej (PWA na iPhonie i Androidzie).
+// Podpowiedzi i menu kontekstowe z tej samej warstwy co w aplikacji (bez dymków i menu przeglądarki).
 export function App() {
-  return <I18nProvider lang="pl"><ThemeProvider><ToastProvider><DialogProvider><Shell /></DialogProvider></ToastProvider></ThemeProvider></I18nProvider>;
+  return <I18nProvider lang="pl"><ThemeProvider><ToastProvider><DialogProvider><Shell /></DialogProvider><TooltipLayer /><ContextMenuLayer /></ToastProvider></ThemeProvider></I18nProvider>;
 }
 
 function Shell() {

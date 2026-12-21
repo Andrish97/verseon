@@ -30,6 +30,7 @@
   --k-40: rgb(var(--rgb-black) / .40);   /* cień */
   --k-70: rgb(var(--rgb-black) / .70);   /* przyciemnienie, głęboki cień */
   --g-10: rgb(var(--rgb-gold) / .10);    /* złoty odcień tła */
+  --selection: rgb(var(--rgb-gold) / .38); /* zaznaczenie tekstu */
   --g-35: rgb(var(--rgb-gold) / .35);    /* złote obramowanie */
   --g-60: rgb(var(--rgb-gold) / .60);    /* złoty tekst drugorzędny, mocny obrys */
 
@@ -199,6 +200,7 @@
   --k-40: rgb(var(--rgb-black) / .12);
   --k-70: rgb(var(--rgb-black) / .32);
   --g-10: rgb(var(--rgb-gold) / .10);
+  --selection: rgb(var(--rgb-gold) / .26);
   --g-35: rgb(var(--rgb-gold) / .40);
   --g-60: rgb(var(--rgb-gold) / .75);
 

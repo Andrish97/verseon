@@ -44,5 +44,10 @@ Propozycja bocznej szyny ikon jest wycofana, bo specyfikacja kładzie nawigację
 - **Okna wyjść (prezentacja):** bez paska, na pełnym ekranie.
 - Menu systemowe i pasek okna robimy w etapie C razem z powłoką.
 
+**Decyzja właściciela 2026-12-21 · co natywne w desktopie i menu aplikacji.**
+- Natywne są tylko przyciski okna (zamknij, zwiń, powiększ) w każdym systemie. Ustawienia, dokumenty, kontakt i logowanie zostają osobnymi oknami systemu z natywnym zamykaniem; resztę (menu kontekstowe, podpowiedzi, komunikaty, listy) rysujemy sami, tak samo w web i desktopie. Pozostałe natywne elementy omawiamy po kolei.
+- Menu aplikacji (pasek menu macOS; w Windows i Linux niewidoczne, działają jego skróty) powstaje z rejestru akcji (`appMenu` w `Action`, `apps/web/src/workspace/appMenu.ts`, w procesie głównym `apps/desktop/src/menu.ts`), w języku interfejsu. Domyślne menu Electrona (przeładowanie, narzędzia dewelopera, napisy po angielsku) jest wyłączone. Sekcje: VerseOn, Plik, Edycja, Widok, Prezentacja, Urządzenia, Okno, Pomoc.
+- **Zasada:** menu uzupełniamy na bieżąco razem z modułami. Pozycja pojawia się, gdy jej czynność działa, zawsze z przyciskiem w interfejsie i tym samym skrótem. Każdy nowy moduł dopisuje swoje akcje z `appMenu`. Docelowo m.in.: Plik (nowy plan, otwórz, ostatnie, import, eksport), Prezentacja (pokaż, następny, poprzedni, wyczerń, zamroź, wyczyść, sprzęż wyjścia), Urządzenia (podłącz, ekrany, serwer lokalny), Pomoc (instrukcja, skróty klawiszowe z rejestru, co nowego, kontakt).
+
 ## Weryfikacja i powrót do tematu
 Galeria `#/ui` i testy `tests/e2e/ui.spec.ts`. Zrzuty galerii na komputerze i telefonie. Wracamy do gęstości, jeśli makieta ekranu operatora pokaże, że elementy są za małe albo za duże.

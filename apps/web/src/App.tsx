@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect, type ComponentType} from 'react';
-import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, WindowGuard, useDeviceAttributes} from '@verseon/shared-ui';
+import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, ContextMenuLayer, WindowGuard, useDeviceAttributes} from '@verseon/shared-ui';
 import type {PageId} from '@verseon/core';
 import {desktop} from './env';
 import {signOut} from './account/api';
@@ -61,6 +61,7 @@ export function App() {
           <ToastProvider>
             <Suspense fallback={null}><Page /></Suspense>
             <TooltipLayer />
+            <ContextMenuLayer />
           </ToastProvider>
         </DialogProvider>
       </ThemeProvider>

@@ -18,6 +18,9 @@
   .gallery-panel { display: grid; gap: var(--gap, 12px); justify-items: start; }
   .gallery-panel > :is(.field, .searchBox, .display-list) { width: min(100%, 360px); margin: 0; }
   .gallery-panel[hidden] { display: none; }
+  .demo-list { width: min(100%, 360px); margin: 0; padding: 0 0 28px; list-style: none; display: grid; gap: 6px; border-bottom: 1px dashed var(--line); } /* tło listy: menu listy */
+  .demo-row { width: 100%; justify-content: flex-start; }
+  .demo-row.is-selected { border-color: var(--accent); color: var(--accent); }
   .gallery .tab-label { padding: 0 6px; }
   .gallery .tab-label > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 }

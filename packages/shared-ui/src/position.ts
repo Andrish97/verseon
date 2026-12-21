@@ -31,3 +31,14 @@ export function placementStyle(p: Placement | null): React.CSSProperties {
   if (!p) return {left: -9999, top: 0};
   return {position: 'fixed', left: p.left, top: p.top, bottom: p.bottom, width: p.width, maxHeight: p.maxHeight};
 }
+
+/** Menu w punkcie (kursor, palec): w prawo i w dół od punktu, przy braku miejsca w lewo albo w górę; zawsze w oknie. */
+export function placeAtPoint(x: number, y: number, size: {width: number; height: number}, view: {w: number; h: number}): Placement {
+  const left = x + size.width > view.w - EDGE_PAD ? x - size.width : x;
+  const top = y + size.height > view.h - EDGE_PAD ? y - size.height : y;
+  return {
+    left: clamp(left, EDGE_PAD, Math.max(EDGE_PAD, view.w - size.width - EDGE_PAD)),
+    top: clamp(top, EDGE_PAD, Math.max(EDGE_PAD, view.h - size.height - EDGE_PAD)),
+    maxHeight: view.h - 2 * EDGE_PAD,
+  };
+}

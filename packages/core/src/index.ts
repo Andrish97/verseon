@@ -73,6 +73,13 @@ export interface DesktopBridge {
   placeCaptcha(rect: {x: number; y: number; width: number; height: number}): Promise<void>;
   /** Stan CAPTCHA w oknie logowania: gotowa (jest token) albo nie. Zwraca funkcję wypisania. */
   onCaptcha(listener: (ready: boolean) => void): () => void;
+  /**
+   * Menu aplikacji (ADR-009, pasek menu macOS; w Windows i Linux niewidoczne, działają jego skróty). Interfejs podaje
+   * je z rejestru akcji z gotowymi napisami w swoim języku i uzupełnia na bieżąco razem z modułami.
+   */
+  setMenu(menu: AppMenuSection[]): Promise<void>;
+  /** Wybór pozycji menu aplikacji (id z rejestru akcji). Zwraca funkcję wypisania. */
+  onMenu(listener: (id: string) => void): () => void;
   /** Okno narzędziowe (ustawienia, instrukcja) jako natywne okno systemowe nad głównym (ADR-014). */
   openWindow(kind: ToolWindow, lang: string): Promise<void>;
   /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */
@@ -103,6 +110,18 @@ export interface LanStatus {
   grants: Grant[];
   sessions: Omit<Session, 'token'>[];
 }
+
+/** Systemowe czynności menu aplikacji (role Electrona), jedyne pozycje bez akcji z rejestru. */
+export const APP_MENU_ROLES = ['undo', 'redo', 'cut', 'copy', 'paste', 'delete', 'selectAll', 'hide', 'hideOthers', 'unhide', 'quit',
+  'minimize', 'zoom', 'front', 'close', 'togglefullscreen'] as const;
+export type AppMenuRole = (typeof APP_MENU_ROLES)[number];
+/** Pozycja menu aplikacji: akcja z rejestru (id), rola systemowa albo linia. accelerator w zapisie Electrona („CmdOrCtrl+1”). */
+export type AppMenuItem =
+  | {id: string; label: string; accelerator?: string; enabled?: boolean; checked?: boolean}
+  | {role: AppMenuRole; label: string; accelerator?: string}
+  | {separator: true};
+/** Sekcja paska menu. app: pierwsza sekcja macOS z nazwą aplikacji (w Windows i Linux pomijana). */
+export interface AppMenuSection {label: string; items: AppMenuItem[]; app?: boolean; window?: boolean; help?: boolean}
 
 export const TOOL_WINDOWS = ['settings', 'manual', 'contact', 'login'] as const;
 export type ToolWindow = (typeof TOOL_WINDOWS)[number];
