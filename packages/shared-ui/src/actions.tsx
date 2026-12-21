@@ -13,6 +13,7 @@ import {formatShortcut, isMacPlatform, matchShortcut, shortcutsBlocked, type Sho
  *   label    klucz tłumaczenia (albo funkcja kontekstu)
  *   hint     opcjonalny opis do podpowiedzi (druga linia)
  *   shortcut skrót pokazywany w menu i podpowiedzi; altShortcut drugi, bez pokazywania
+ *   appMenu  sekcja menu aplikacji desktopu (pasek menu macOS); menu rośnie razem z rejestrem
  *   menu     cele menu kontekstowego, w których akcja się pojawia (np. „song”, „list”); group: grupa w menu
  *   visible  „ma tu sens” (nie: przycisk i pozycja znikają)
  *   enabled  true albo klucz powodu (pozycja szara, powód w podpowiedzi; ze skrótu nic się nie dzieje)
@@ -24,6 +25,8 @@ export interface Action<C> {
   icon?: string; danger?: boolean;
   shortcut?: Shortcut; altShortcut?: Shortcut;
   menu?: string[]; group?: string;
+  /** Sekcja menu aplikacji w desktopie (np. „view”, „help”); kolejność jak w rejestrze. */
+  appMenu?: string;
   visible?: (ctx: C) => boolean;
   enabled?: (ctx: C) => true | MessageKey;
   run: (ctx: C) => unknown;

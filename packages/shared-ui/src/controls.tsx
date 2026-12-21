@@ -54,7 +54,7 @@ export function Checkbox({checked, onChange, label, hint, disabled, indeterminat
   );
 }
 
-export interface ToggleOption {value: string; label: string; icon?: string; title?: string}
+export interface ToggleOption {value: string; label: string; icon?: string; title?: string; /** Skrót w podpowiedzi (tekst z formatShortcut). */ kbd?: string}
 /**
  * Przełącznik kilku stanów (.toggle-group): wszystkie wartości widoczne, wybrana wyróżniona.
  * onChange może zwrócić false (lub rzucić), wtedy wybór się cofa; na czas zapisu grupa jest zablokowana.
@@ -70,7 +70,7 @@ export function ToggleGroup({value, options, onChange, label, size, testId}: {va
   return (
     <div className={'toggle-group' + (size ? ' toggle-group--' + size : '')} role="radiogroup" aria-label={label} data-value={value} data-testid={testId}>
       {options.map(o => (
-        <label key={o.value} className="toggle-item" title={o.title}>
+        <label key={o.value} className="toggle-item" title={o.kbd ? undefined : o.title} data-tooltip={o.kbd ? o.title : undefined} data-tooltip-kbd={o.kbd}>
           <input type="radio" name={name} value={o.value} checked={o.value === value} disabled={pending} aria-label={o.title}
             onChange={e => { if (e.target.checked) void choose(o.value); }} />
           <span className="toggle-slider">{o.icon && <Icon name={o.icon} />}<span className="toggle-label">{o.label}</span></span>

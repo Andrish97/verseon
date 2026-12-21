@@ -119,6 +119,30 @@ test('ustawienia, dokumenty i kontakt w natywnych oknach nad głównym (jedno ok
   await manual.close();
 });
 
+test('menu aplikacji z rejestru akcji: polskie napisy, tryby ze skrótami, bez narzędzi dewelopera (ADR-009)', async () => {
+  const win = await app.firstWindow();
+  await expect(win.getByTestId('modes')).toBeVisible();
+  const read = () => app.evaluate(({Menu}) => (Menu.getApplicationMenu()?.items ?? []).map(s => ({label: s.label,
+    items: (s.submenu?.items ?? []).map(i => ({label: i.label, role: i.role ?? null, accel: i.accelerator ?? null, checked: i.checked, id: i.id}))})));
+  await expect.poll(async () => (await read()).map(s => s.label)).toContain('Widok');
+  const menu = await read();
+  const view = menu.find(s => s.label === 'Widok')!;
+  expect(view.items.filter(i => i.accel?.startsWith('CmdOrCtrl+')).map(i => i.label)).toEqual(['Biblia', 'Pieśni', 'Ogłoszenia', 'Multimedia', 'Biblioteka', 'Widoki']);
+  expect(JSON.stringify(menu)).not.toMatch(/toggledevtools|reload|Toggle Developer/i);
+  expect(menu.find(s => s.label === 'Edycja')!.items.map(i => i.role)).toContain('paste');
+  // Wybór z menu działa jak przycisk paska: tryb Pieśni, potem Widoki i powrót.
+  await app.evaluate(({Menu}) => {
+    const find = (label: string) => Menu.getApplicationMenu()!.items.flatMap(s => s.submenu?.items ?? []).find(i => i.label === label)!;
+    find('Pieśni').click();
+  });
+  await expect(win.getByTestId('modes')).toHaveAttribute('data-value', 'songs');
+  await expect.poll(async () => (await read()).find(s => s.label === 'Widok')!.items.find(i => i.label === 'Pieśni')!.checked).toBe(true);
+  await app.evaluate(({Menu}) => Menu.getApplicationMenu()!.items.flatMap(s => s.submenu?.items ?? []).find(i => i.label === 'Widoki')!.click());
+  await expect(win.getByTestId('ws-views')).toBeVisible();
+  await win.getByTestId('ws-back').click();
+  await win.getByTestId('modes').getByText('Biblia').click();
+});
+
 test('preload udostępnia ekrany i wersję', async () => {
   const win = await app.firstWindow();
   await expect(win.getByTestId('displays')).toContainText(/ekr\./);

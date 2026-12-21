@@ -67,7 +67,10 @@ Zasada właściciela 2026-12-21, wzorzec BaseExplorera Familijnej (`eeb2337f`, `
 - **Menu kontekstowe** (`useContextMenu`, `ContextMenuLayer`). Natywnego menu przeglądarki i Electrona nie pokazujemy. Otwierają je: prawy przycisk (macOS: też Ctrl+klik), klawisz Menu i Shift+F10 (przy elemencie z fokusem, fokus od razu na pierwszej pozycji i wraca po Escape), przytrzymanie palcem 0,5 s (ruch ponad 10 px anuluje). Na komputerze menu stoi przy kursorze i zawsze mieści się w oknie; w układzie arkuszy (`data-sheet`: dotyk, wąskie okno) wysuwa się od dołu z uchwytem jak okna. Pozycje: grupy z linią między nimi, skrót z prawej (na dotyku ukryty), niedostępne szare z powodem w podpowiedzi, „danger” na czerwono na końcu. Prawy klik na niezaznaczonym wierszu najpierw go zaznacza. W miejscu bez pozycji menu nie ma. Pozycje domyślne: pole tekstowe (Wytnij, Kopiuj, Wklej, Zaznacz wszystko; na dotyku oraz w polach bez API zaznaczenia, czyli `email` i `number`, zostaje systemowe menu edycji), zaznaczony tekst (Kopiuj), link (Otwórz, Kopiuj link). Shift + prawy przycisk zostawia menu przeglądarki (tłumacz, narzędzia dewelopera). Każda pozycja menu musi mieć też przycisk albo skrót poza menu.
 - **Podpowiedzi** w trzech spójnych odmianach z jednej warstwy: sama nazwa (`title` albo `data-tooltip`), nazwa ze skrótem (`data-tooltip-kbd`, klawisz z prawej), nazwa z opisem w drugiej linii (`data-tooltip-desc`, także powód niedostępności). Przycisk z samą ikoną zawsze ma podpowiedź; czynność ze skrótem zawsze go w niej pokazuje.
 
-Pokaz i testy: zakładka „Menu i skróty” w galerii `#/ui`, `tests/e2e/ui.spec.ts`.
+- **Menu aplikacji desktopu** ([ADR-009](decyzje/009-wyglad.md)) czyta z tego samego rejestru (`appMenu`). Uzupełniamy je na bieżąco: nowa czynność z modułu trafia do rejestru, paska i menu w jednej zmianie.
+- **Natywne w desktopie są tylko przyciski okna** (zamknij, zwiń, powiększ). Wszystko inne rysujemy sami, tak samo w web i desktopie.
+
+Pokaz i testy: zakładka „Menu i skróty” w galerii `#/ui`, `tests/e2e/ui.spec.ts`, menu aplikacji w `tests/desktop/app.spec.ts`.
 
 ## Dokumenty
 

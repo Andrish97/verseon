@@ -46,3 +46,11 @@ export function shortcutsBlocked(doc: Document = document): boolean {
   if (el?.closest('[role="menu"], [role="listbox"]')) return true;
   return !!doc.querySelector('.uni-modal, .blocking-overlay, .context-menu');
 }
+
+/** Skrót w zapisie akceleratora Electrona (menu aplikacji): „CmdOrCtrl+Shift+N”, „F2”, „Delete”. */
+export function formatAccelerator(sc: Shortcut | undefined): string | undefined {
+  if (!sc) return undefined;
+  const key = sc.key.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Arrow/, '');
+  const named: Record<string, string> = {Comma: ',', Period: '.', Slash: '/', Minus: '-', Equal: '=', Space: 'Space', Escape: 'Esc'};
+  return [sc.mod && 'CmdOrCtrl', sc.alt && 'Alt', sc.shift && 'Shift', named[key] ?? key].filter(Boolean).join('+');
+}

@@ -1,4 +1,4 @@
-import {app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, screen, session, shell} from 'electron';
+import {app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, protocol, screen, session, shell} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {channelConfig, TOOL_WINDOWS, type DisplayInfo, type Plan, type ToolWindow} from '@verseon/core';
@@ -8,6 +8,7 @@ import {Workspace} from './data/workspace';
 import {cleanupAssets} from './data/assets';
 import {SqlitePlanRepository} from './data/plans';
 import {LanHost} from './lan/host';
+import {menuTemplate, parseAppMenu, startTemplate} from './menu';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -144,6 +145,16 @@ void app.whenReady().then(() => {
   });
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ipcMain.handle('displays:list', () => listDisplays());
+  // Menu aplikacji (ADR-009): domyślne menu Electrona (przeładowanie, narzędzia dewelopera, angielskie napisy) znika;
+  // właściwe podaje główne okno z rejestru akcji. Okna narzędziowe nie zmieniają menu.
+  const mac = process.platform === 'darwin';
+  Menu.setApplicationMenu(startTemplate(mac).length ? Menu.buildFromTemplate(startTemplate(mac)) : null);
+  ipcMain.handle('menu:set', (e, input: unknown) => {
+    if (!mainWindow || e.sender !== mainWindow.webContents) return;
+    const menu = parseAppMenu(input);
+    if (!menu) throw new Error('Nieprawidłowe menu');
+    Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(menu, mac, id => mainWindow?.webContents.send('menu:action', id))));
+  });
   ipcMain.handle('window:open', (_e, kind: unknown, lang: unknown) => {
     if (!(TOOL_WINDOWS as readonly string[]).includes(String(kind))) throw new Error('Nieznane okno');
     openToolWindow(kind as ToolWindow, String(lang || 'pl'));

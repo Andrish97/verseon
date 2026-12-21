@@ -9,7 +9,7 @@ import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type R
 import {flushSync} from 'react-dom';
 import {PAGES, SAMPLE_OUTPUTS, columnOutputs, type AppInfo, type DisplayInfo} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
-import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, OutputCard, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n, useStoredWidth} from '@verseon/shared-ui';
+import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, OutputCard, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, formatShortcut, useI18n, useStoredWidth} from '@verseon/shared-ui';
 import {currentChannel} from '../account/api';
 import {DesktopAccount, DesktopLoginWindow} from '../account/DesktopLogin';
 import {desktop} from '../env';
@@ -17,12 +17,10 @@ import {Gallery} from '../Gallery';
 import {AppDocDialog, DocWindowBody, DownloadMenu, SupportButton, type Doc} from '../site/Site';
 import {useNav} from '../site/nav';
 import {ContactDialog} from '../support/ContactDialog';
+import {MODES, WS_ACTIONS, useAppMenu, type Mode, type Screen, type WsCtx} from './appMenu';
 
-const MODES = ['bible', 'songs', 'announcements', 'media'] as const;
-type Mode = (typeof MODES)[number];
 /** Ikony trybów: te same co na stronie głównej (Biblia, Pieśni), ogłoszenia i multimedia. */
 const MODE_ICON: Record<Mode, string> = {bible: 'bible', songs: 'music', announcements: 'megaphone', media: 'image'};
-type Screen = 'work' | 'library' | 'views';
 /** Poniżej tej szerokości lewa kolumna jest zawsze zasłonką. */
 const LEFT_INLINE_MIN = 1200;
 const STORE = 'verseon.workspace';
@@ -92,6 +90,16 @@ export function Workspace() {
   }, []);
 
   const set = (patch: Partial<typeof state>) => setState(s => ({...s, ...patch}));
+  const openTool = (kind: 'settings' | 'manual' | 'contact') => {
+    if (bridge) { void bridge.openWindow(kind, lang); return; }
+    if (kind === 'settings') setSettings(true); else if (kind === 'manual') setDoc('manual'); else setContact(true);
+  };
+  // Menu aplikacji desktopu z rejestru akcji (appMenu.ts): ta sama czynność co przyciski paska.
+  const wsCtx: WsCtx = {mode: state.mode, screen, setMode: m => { set({mode: m}); setScreen('work'); },
+    toggleScreen: sc => setScreen(cur => (cur === sc ? 'work' : sc)), open: openTool};
+  useAppMenu(bridge, wsCtx, t);
+  /** Skrót akcji w podpowiedzi: tylko w desktopie, gdzie działa przez menu aplikacji. */
+  const kbd = (id: string) => (bridge ? formatShortcut(WS_ACTIONS.find(a => a.id === id)?.shortcut) || undefined : undefined);
   const outputs = currentChannel() === 'staging' ? columnOutputs(SAMPLE_OUTPUTS) : [];
   const channel = bridge ? t(bridge.channel === 'staging' ? 'app.channel.staging' : 'app.channel.production') : '';
   // Kolumna planu (uwagi właściciela 2026-12-18) ma dwa tryby. Przypięta: w pasku Plan/Historia i przycisk trybu („zasłonka”).
@@ -178,13 +186,13 @@ export function Workspace() {
         {inline ? splitLeft('split-left-bar') : <span className="ws-bar-line" aria-hidden="true" />}
         <div className="ws-bar-part ws-bar-center" data-compact={compact.c || undefined}>
           <ToggleGroup size="sm" value={state.mode} onChange={v => { set({mode: v as Mode}); setScreen('work'); }} testId="modes"
-            options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey), icon: MODE_ICON[m], title: t(`ws.mode.${m}` as MessageKey)}))} />
+            options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey), icon: MODE_ICON[m], title: t(`ws.mode.${m}` as MessageKey), kbd: kbd('mode.' + m)}))} />
           <span className="ws-bar-spacer" />
-          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open" title={t('ws.library')} aria-label={t('ws.library')}><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
+          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open" data-tooltip-kbd={kbd('screen.library')} title={t('ws.library')} aria-label={t('ws.library')}><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
         </div>
         {splitRight('split-right-bar')}
         <div className="ws-bar-part ws-bar-right" data-compact={compact.r || undefined}>
-          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open" title={t('ws.views')} aria-label={t('ws.views')}><Icon name="display" /><span>{t('ws.views')}</span></button>
+          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open" data-tooltip-kbd={kbd('screen.views')} title={t('ws.views')} aria-label={t('ws.views')}><Icon name="display" /><span>{t('ws.views')}</span></button>
           <span className="ws-bar-spacer" />
           {/* Kanał tylko w desktopie (w przeglądarce znaczek był zbędny). „Pobierz” osobną grupą, potem kontakt, dokumenty i ustawienia w rogu. */}
           {bridge && <span className="badge" data-testid="channel">{channel}</span>}
@@ -193,7 +201,7 @@ export function Workspace() {
             {/* Kontakt w widocznym miejscu (uwaga właściciela 2026-12-18), tylko tutaj. */}
             <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('contact', lang) : setContact(true))} data-testid="contact-link" title={t('contact.open')} aria-label={t('contact.open')}><Icon name="envelope" /></button>
             <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('manual', lang) : setDoc('manual'))} data-testid="manual-open" title={t('nav.page.manual')} aria-label={t('nav.page.manual')}><Icon name="help" /></button>
-            <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
+            <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" data-tooltip-kbd={kbd('app.settings')} title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
           </span>
         </div>
       </header>
