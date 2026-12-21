@@ -21,6 +21,7 @@ const bridge: DesktopBridge = {
     ipcRenderer.on('spell:menu', handler);
     return () => { ipcRenderer.removeListener('spell:menu', handler); };
   },
+  paste: () => ipcRenderer.send('edit:paste'),
   spellFix: word => ipcRenderer.send('spell:fix', word),
   spellLearn: word => ipcRenderer.send('spell:learn', word),
   setTheme: (pref, theme) => ipcRenderer.send('theme:set', pref, theme),

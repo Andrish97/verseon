@@ -179,6 +179,12 @@ test('pisownia tylko w długich polach; menu pola z systemowym słowem idzie prz
   // Pole krótkie: od razu nasze menu, bez systemu.
   await contact.getByTestId('contact-subject').click({button: 'right'});
   await expect(menu.getByRole('menuitem', {name: /Wklej/})).toBeVisible();
+  await contact.keyboard.press('Escape');
+  // Pole e-mail (bez API zaznaczenia): Wklej z menu wkleja przez system.
+  await app.evaluate(({clipboard}) => clipboard.writeText('jan@example.com'));
+  await contact.getByTestId('contact-email').click({button: 'right'});
+  await menu.getByRole('menuitem', {name: /Wklej/}).click();
+  await expect(contact.getByTestId('contact-email')).toHaveValue('jan@example.com');
   await contact.close();
 });
 

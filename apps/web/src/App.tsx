@@ -72,7 +72,7 @@ export function App() {
           <ToastProvider>
             <Suspense fallback={null}><Page /></Suspense>
             <TooltipLayer />
-            <ContextMenuLayer spell={spell} />
+            <ContextMenuLayer spell={spell} paste={bridge ? () => bridge.paste() : undefined} />
             <DesktopTheme />
           </ToastProvider>
         </DialogProvider>

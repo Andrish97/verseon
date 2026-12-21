@@ -91,6 +91,8 @@ export interface DesktopBridge {
    */
   onSpellMenu(listener: (m: {x: number; y: number; word: string; suggestions: string[]}) => void): () => void;
   spellFix(word: string): void;
+  /** Wklejenie schowka do pola z fokusem przez system (menu kontekstowe; strona nie czyta schowka). */
+  paste(): void;
   spellLearn(word: string): void;
   /** Okno narzędziowe (ustawienia, instrukcja) jako natywne okno systemowe nad głównym (ADR-014). */
   openWindow(kind: ToolWindow, lang: string): Promise<void>;

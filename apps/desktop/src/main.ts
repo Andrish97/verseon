@@ -192,6 +192,7 @@ void app.whenReady().then(async () => {
     const langs = ['pl', 'en-US', 'uk'].filter(l => session.defaultSession.availableSpellCheckerLanguages.includes(l));
     if (langs.length) session.defaultSession.setSpellCheckerLanguages(langs);
   }
+  ipcMain.on('edit:paste', e => e.sender.paste());
   ipcMain.on('spell:fix', (e, word: unknown) => { if (typeof word === 'string' && word.length <= 100) e.sender.replaceMisspelling(word); });
   ipcMain.on('spell:learn', (e, word: unknown) => {
     if (typeof word === 'string' && word.length <= 100 && !/\s/.test(word)) e.sender.session.addWordToSpellCheckerDictionary(word);

@@ -57,7 +57,11 @@ function findProvider(target: Element | null): {el: Element; provider: Provider}
 }
 
 /** Warstwa menu kontekstowego: jedna na aplikację, obok podpowiedzi i dymków (w ToastProvider). */
-export function ContextMenuLayer({spell}: {spell?: SpellSource} = {}) {
+/**
+ * spell: podpowiedzi pisowni z systemu (desktop). paste: wklejanie przez system (desktop), bo strona nie dostaje
+ * schowka bez zgody, a Electron nie wkleja przez execCommand.
+ */
+export function ContextMenuLayer({spell, paste}: {spell?: SpellSource; paste?: () => void} = {}) {
   useNoNativeDrag();
   const {t} = useI18n();
   const toast = useToast();
@@ -84,7 +88,7 @@ export function ContextMenuLayer({spell}: {spell?: SpellSource} = {}) {
     const mac = isMacPlatform();
     const sc = (key: string) => formatShortcut({key, mod: true}, mac);
     const field = target.closest('input, textarea, [contenteditable=""], [contenteditable="true"]');
-    if (field && editable(field) && !touch) return fieldItems(field as HTMLElement, t, sc, toast);
+    if (field && editable(field) && !touch) return fieldItems(field as HTMLElement, t, sc, toast, paste);
     const items: ContextItem[] = [];
     // Zaznaczony tekst, w który kliknięto (nie zaznaczenie w polu ani gdzie indziej na stronie).
     const sel = window.getSelection();
@@ -96,7 +100,7 @@ export function ContextMenuLayer({spell}: {spell?: SpellSource} = {}) {
       items.push({id: 'link.copy', label: t('ctx.copyLink'), icon: 'copy', group: 'link', run: () => void copyText(link.href).then(ok => toast(t(ok ? 'ctx.copied' : 'ctx.copyFailed'), ok ? 'info' : 'error'))});
     }
     return items;
-  }, [t, toast]);
+  }, [t, toast, paste]);
 
   const show = useCallback((target: Element, x: number, y: number, how: 'mouse' | 'touch' | 'keyboard') => {
     const found = findProvider(target);
@@ -273,17 +277,19 @@ function SheetHandle({menu, onClose, label}: {menu: React.RefObject<HTMLDivEleme
 }
 
 /** Wytnij, kopiuj, wklej, zaznacz wszystko w polu tekstowym; zaznaczenie zapamiętane przy otwarciu menu. */
-function fieldItems(field: HTMLElement, t: (k: 'ctx.cut' | 'ctx.copy' | 'ctx.paste' | 'ctx.selectAll' | 'ctx.pasteBlocked') => string, sc: (k: string) => string, toast: (m: string, k?: 'info' | 'error') => void): ContextItem[] {
+function fieldItems(field: HTMLElement, t: (k: 'ctx.cut' | 'ctx.copy' | 'ctx.paste' | 'ctx.selectAll' | 'ctx.pasteBlocked') => string, sc: (k: string) => string, toast: (m: string, k?: 'info' | 'error') => void, systemPaste?: () => void): ContextItem[] {
   const input = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement ? field : null;
-  const start = input?.selectionStart ?? 0;
-  const end = input?.selectionEnd ?? 0;
+  // Pola bez API zaznaczenia (email, number) czytają i ustawiają zaznaczenie z wyjątkiem: tam tylko fokus.
+  const api = hasSelectionApi(field);
+  const start = api ? input?.selectionStart ?? 0 : 0;
+  const end = api ? input?.selectionEnd ?? 0 : 0;
   const range = !input ? window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0).cloneRange() : null : null;
   const selected = input ? end > start : !!range && !range.collapsed;
   const readOnly = input ? input.readOnly || input.disabled : false;
   const secret = input instanceof HTMLInputElement && input.type === 'password';
   const restore = () => {
     field.focus({preventScroll: true});
-    if (input) input.setSelectionRange(start, end);
+    if (input) { if (api) input.setSelectionRange(start, end); }
     else if (range) { const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(range); }
   };
   const exec = (cmd: string, arg?: string) => { restore(); return document.execCommand(cmd, false, arg); };
@@ -291,7 +297,8 @@ function fieldItems(field: HTMLElement, t: (k: 'ctx.cut' | 'ctx.copy' | 'ctx.pas
     {id: 'field.cut', label: t('ctx.cut'), icon: 'cut', shortcut: sc('KeyX'), group: 'clip', disabled: !selected || readOnly || secret, run: () => void exec('cut')},
     {id: 'field.copy', label: t('ctx.copy'), icon: 'copy', shortcut: sc('KeyC'), group: 'clip', disabled: !selected || secret, run: () => void exec('copy')},
     {id: 'field.paste', label: t('ctx.paste'), icon: 'paste', shortcut: sc('KeyV'), group: 'clip', disabled: readOnly, run: () => void (async () => {
-      if (exec('paste')) return; // desktop (Electron) wkleja bez pytania
+      if (systemPaste) { restore(); systemPaste(); return; } // desktop: wkleja system do pola z fokusem
+      if (exec('paste')) return;
       try {
         const text = await navigator.clipboard.readText();
         exec('insertText', text); // z historią cofania pola
