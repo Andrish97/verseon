@@ -80,6 +80,11 @@ export interface DesktopBridge {
   setMenu(menu: AppMenuSection[]): Promise<void>;
   /** Wybór pozycji menu aplikacji (id z rejestru akcji). Zwraca funkcję wypisania. */
   onMenu(listener: (id: string) => void): () => void;
+  /**
+   * Motyw okna (ADR-009): tło i nakładka przycisków okna (Windows, Linux) w barwach motywu, a wybór użytkownika
+   * (auto, ciemny, jasny) także dla elementów systemu. Każde okno zgłasza swój motyw.
+   */
+  setTheme(pref: 'auto' | 'dark' | 'light', theme: 'dark' | 'light'): void;
   /** Okno narzędziowe (ustawienia, instrukcja) jako natywne okno systemowe nad głównym (ADR-014). */
   openWindow(kind: ToolWindow, lang: string): Promise<void>;
   /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */

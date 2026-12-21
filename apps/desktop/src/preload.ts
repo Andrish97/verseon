@@ -16,6 +16,7 @@ const bridge: DesktopBridge = {
     void ipcRenderer.invoke('login:captcha-state').then(ready => listener(ready === true));
     return () => { ipcRenderer.removeListener('login:captcha', handler); };
   },
+  setTheme: (pref, theme) => ipcRenderer.send('theme:set', pref, theme),
   setMenu: (menu: AppMenuSection[]) => ipcRenderer.invoke('menu:set', menu) as Promise<void>,
   onMenu: listener => {
     const handler = (_e: unknown, id: unknown) => listener(String(id));

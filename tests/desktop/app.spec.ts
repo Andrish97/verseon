@@ -144,6 +144,23 @@ test('menu aplikacji z rejestru akcji: polskie napisy, tryby ze skrótami, bez n
   await expect(win.getByTestId('modes')).toHaveAttribute('data-value', 'bible');
 });
 
+test('okno w motywie interfejsu: tło, przyciski okna i elementy systemu (ADR-009)', async () => {
+  const win = await app.firstWindow();
+  await expect(win.getByTestId('modes')).toBeVisible();
+  // Interfejs zgłasza motyw po starcie: wybór „auto” zostawia systemowi.
+  await expect.poll(() => app.evaluate(({nativeTheme}) => nativeTheme.themeSource)).toBe('system');
+  const state = () => app.evaluate(({BrowserWindow, nativeTheme}) => ({bg: BrowserWindow.getAllWindows()[0]!.getBackgroundColor().toLowerCase(), source: nativeTheme.themeSource}));
+  await win.evaluate(() => window.verseon!.setTheme('light', 'light'));
+  await expect.poll(state).toEqual({bg: '#f3f0e8', source: 'light'});
+  await win.evaluate(() => window.verseon!.setTheme('dark', 'dark'));
+  await expect.poll(state).toEqual({bg: '#050914', source: 'dark'});
+  // Śmieci z interfejsu nie zmieniają okna.
+  await win.evaluate(() => (window.verseon!.setTheme as (a: unknown, b: unknown) => void)('x', 'blue'));
+  await win.waitForTimeout(200);
+  expect(await state()).toEqual({bg: '#050914', source: 'dark'});
+  await win.evaluate(() => window.verseon!.setTheme('auto', document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'));
+});
+
 test('preload udostępnia ekrany i wersję', async () => {
   const win = await app.firstWindow();
   await expect(win.getByTestId('displays')).toContainText(/ekr\./);

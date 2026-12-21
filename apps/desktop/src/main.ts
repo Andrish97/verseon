@@ -39,10 +39,17 @@ const local = (v: string | undefined) => (v && /^http:\/\/127\.0\.0\.1:\d{2,5}$/
 const siteUrl = local(process.env.VERSEON_TEST_SITE) ?? config.siteUrl;
 const apiUrl = local(process.env.VERSEON_TEST_API) ?? config.apiUrl;
 
+/** Barwy okna z tokenów motywu (--bg, --text): tło przed pierwszą klatką i nakładka przycisków okna. */
+const WINDOW_COLORS = {dark: {bg: '#050914', fg: '#e8edf7'}, light: {bg: '#f3f0e8', fg: '#161b28'}} as const;
+type WindowTheme = keyof typeof WINDOW_COLORS;
+/** Ostatni motyw zgłoszony przez interfejs; nowe okna startują w nim. Przed pierwszym zgłoszeniem: motyw systemu. */
+let windowTheme: WindowTheme | null = null;
+const currentColors = () => WINDOW_COLORS[windowTheme ?? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light')];
+
 /** Pasek aplikacji jest paskiem tytułu okna (ADR-009, ADR-014): macOS przyciski w lewym rogu, Windows i Linux nakładka systemowa. */
 const titleBar = () => (process.platform === 'darwin'
   ? {titleBarStyle: 'hiddenInset' as const}
-  : {titleBarStyle: 'hidden' as const, titleBarOverlay: {color: '#050914', symbolColor: '#e8edf7', height: 40}});
+  : {titleBarStyle: 'hidden' as const, titleBarOverlay: {color: currentColors().bg, symbolColor: currentColors().fg, height: 40}});
 const webPreferences = () => ({
   preload: join(__dirname, 'preload.cjs'),
   contextIsolation: true,
@@ -59,7 +66,7 @@ function createWindow(): BrowserWindow {
     height: 800,
     minWidth: 980,
     minHeight: 580,
-    backgroundColor: '#050914',
+    backgroundColor: currentColors().bg,
     title: config.productName,
     ...titleBar(),
     show: false,
@@ -84,7 +91,7 @@ function openToolWindow(kind: ToolWindow, lang: string) {
     height: kind === 'manual' ? 720 : kind === 'contact' ? 540 : kind === 'login' ? 460 : 560,
     minWidth: kind === 'login' ? 380 : 480,
     minHeight: 400,
-    backgroundColor: '#050914',
+    backgroundColor: currentColors().bg,
     title: config.productName,
     ...titleBar(),
     show: false,
@@ -149,6 +156,16 @@ void app.whenReady().then(() => {
   // właściwe podaje główne okno z rejestru akcji. Okna narzędziowe nie zmieniają menu.
   const mac = process.platform === 'darwin';
   Menu.setApplicationMenu(startTemplate(mac).length ? Menu.buildFromTemplate(startTemplate(mac)) : null);
+  // Motyw okna (ADR-009): przyciski okna i tło idą za motywem interfejsu, wybór użytkownika także za elementami systemu.
+  ipcMain.on('theme:set', (e, pref: unknown, theme: unknown) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    if (!win || (theme !== 'dark' && theme !== 'light') || !['auto', 'dark', 'light'].includes(String(pref))) return;
+    windowTheme = theme;
+    nativeTheme.themeSource = pref === 'auto' ? 'system' : (pref as WindowTheme);
+    const {bg, fg} = WINDOW_COLORS[theme];
+    win.setBackgroundColor(bg);
+    if (!mac) win.setTitleBarOverlay({color: bg, symbolColor: fg, height: 40});
+  });
   ipcMain.handle('menu:set', (e, input: unknown) => {
     if (!mainWindow || e.sender !== mainWindow.webContents) return;
     const menu = parseAppMenu(input);

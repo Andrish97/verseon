@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect, type ComponentType} from 'react';
-import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, ContextMenuLayer, WindowGuard, useDeviceAttributes} from '@verseon/shared-ui';
+import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, ContextMenuLayer, WindowGuard, useDeviceAttributes, useTheme} from '@verseon/shared-ui';
 import type {PageId} from '@verseon/core';
 import {desktop} from './env';
 import {signOut} from './account/api';
@@ -53,6 +53,13 @@ function usePrefetch(page: PageId | null) {
   }, [page]);
 }
 
+/** Desktop: okno (przyciski okna, tło, elementy systemu) w motywie interfejsu (ADR-009). */
+function DesktopTheme() {
+  const {pref, theme} = useTheme();
+  useEffect(() => { desktop()?.setTheme(pref, theme); }, [pref, theme]);
+  return null;
+}
+
 export function App() {
   return (
     <I18nProvider>
@@ -62,6 +69,7 @@ export function App() {
             <Suspense fallback={null}><Page /></Suspense>
             <TooltipLayer />
             <ContextMenuLayer />
+            <DesktopTheme />
           </ToastProvider>
         </DialogProvider>
       </ThemeProvider>
