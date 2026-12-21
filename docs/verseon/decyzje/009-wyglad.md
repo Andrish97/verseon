@@ -52,3 +52,7 @@ Propozycja bocznej szyny ikon jest wycofana, bo specyfikacja kładzie nawigację
 
 ## Weryfikacja i powrót do tematu
 Galeria `#/ui` i testy `tests/e2e/ui.spec.ts`. Zrzuty galerii na komputerze i telefonie. Wracamy do gęstości, jeśli makieta ekranu operatora pokaże, że elementy są za małe albo za duże.
+
+## Aktualizacja · 2026-12-21
+
+Właściciel zatwierdził księgę z ekranem i wyśrodkowanym symbolem odtwarzania. Na siatce 512 × 512 odstęp między stronami, dolna linia i odstęp od niej mają po 20 jednostek. Źródłem ikony aplikacji pozostaje `packages/shared-styles/brand/app-icon.svg`. Po uruchomieniu generatora skopiuj faviconę, ikony 192 i 512 oraz ikonę Apple z webu do `apps/admin/public/`. Awatar bez maski i okładka z tekstem zamienionym na krzywe są w `packages/shared-styles/brand/buycoffee/` w formatach SVG i PNG.

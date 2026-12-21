@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-21 · VO-020 · ikona VerseOn i okładka
+
+Zaktualizowano ikony web, PWA, panelu i desktopu. W katalogu `packages/shared-styles/brand/buycoffee/` są pliki SVG i PNG awatara oraz okładki. Sprawdzono rozmiary PNG i zgodność ikon panelu z webem. Bez wydania.
+
 ## 2026-12-21 · menu kontekstowe, rejestr akcji, podpowiedzi i dymek
 
 Na polecenie właściciela własne menu kontekstowe w całym systemie według BaseExplorera Familijnej: rejestr akcji łączy przycisk, pozycję menu, skrót i podpowiedź. Menu otwiera prawy przycisk, klawisz Menu, Shift+F10 i przytrzymanie palcem (arkusz od dołu). Podpowiedzi w trzech odmianach, panel admina dostał tę samą warstwę zamiast dymków `title` przeglądarki. Dymek komunikatu przerobiony (ikona rodzaju, X przy błędzie) i przeniesiony do prawego dolnego rogu. Zasady jako wymóg w [ui.md](ui.md). Galeria `#/ui`: 24 testy e2e udane lokalnie (mysz, klawiatura, dotyk na tablecie), testy jednostkowe skrótów i rejestru. Kod startowy +4 kB gzip (107,4 z 110 kB). Zostaje przegląd pozostałych elementów natywnych.
