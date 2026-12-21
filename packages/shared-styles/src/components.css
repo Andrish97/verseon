@@ -657,6 +657,62 @@
     transition: border-color var(--dur-fast) ease;
   }
   .inp:focus { border-color: var(--g-35); }
+  /* Pole liczbowe (NumberField): − pole +, jedna ramka jak .inp; przyciski kroku w kolorze przycisków. */
+  .num-field {
+    --btn-tint: var(--w-8);
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--ctl-h, 40px);
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: linear-gradient(var(--btn-tint), var(--btn-tint)) var(--under);
+    overflow: hidden;
+    transition: border-color var(--dur-fast) ease;
+  }
+  .num-field:focus-within { border-color: var(--g-35); }
+  .num-input {
+    flex: 1 1 auto;
+    width: 6ch;
+    min-width: 0;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: 0;
+  }
+  .num-unit { align-self: center; padding-right: 6px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+  .num-step {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background var(--dur-fast), color var(--dur-fast);
+  }
+  .num-step:first-child { border-right: 1px solid var(--line); }
+  .num-step:last-child { border-left: 1px solid var(--line); }
+  .num-step .ico { width: 16px; height: 16px; }
+  @media (hover: hover) and (pointer: fine) { .num-step:hover:not(:disabled) { background: var(--surface-inset); color: var(--accent); } }
+  .num-step:active:not(:disabled) { background: var(--g-10); color: var(--accent); }
+  .num-step:disabled { color: var(--disabled-text); cursor: default; }
+  .num-field--sm { height: 28px; border-radius: var(--r-sm); }
+  .num-field--sm .num-step { width: 26px; }
+  .num-field--sm .num-input { font-size: 12px; }
+  :where(:root[data-input="touch"]) .num-step { width: 44px; }
+  /* Systemowe strzałki zwykłych pól liczbowych (gdyby gdzieś zostały): bez nich, zmiana klawiaturą. */
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   /* Pole wypełnione przez przeglądarkę (decyzja właściciela 2026-12-21): nasze tło i tekst zamiast żółtego albo niebieskiego,
      cienki złoty pasek z lewej mówi, że wpisała je przeglądarka. Tła autouzupełnienia nie da się zmienić, więc kryje je cień. */
   .inp:is(:autofill, :-webkit-autofill) {

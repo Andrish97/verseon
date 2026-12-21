@@ -43,6 +43,7 @@
  "merge": "editing/merge.svg",
  "paste": "editing/paste.svg",
  "pencil": "editing/pencil.svg",
+ "minus": "editing/minus.svg",
  "plus": "editing/plus.svg",
  "rotate-left": "editing/rotate-left.svg",
  "rotate-right": "editing/rotate-right.svg",

@@ -1,7 +1,7 @@
 // Ustawienia maili jak w dawnym panelu (mail-settings.js), bez kolejki i crona: dostawcy z kolejnością, aktywnością,
 // dziennym limitem i licznikiem użycia, blokady czasowe maili na adres (mail_cooldown_policies), statystyki 24 h.
 import {useCallback, useEffect, useState} from 'react';
-import {Button, Checkbox, EmptyState, Icon, useI18n, useToast} from '@verseon/shared-ui';
+import {Button, NumberField, Checkbox, EmptyState, Icon, useI18n, useToast} from '@verseon/shared-ui';
 import type {MessageKey} from '@verseon/i18n';
 import {type Cooldown, type MailSettings, type Provider, errorKey, get, post} from './api';
 
@@ -62,8 +62,8 @@ export function MailSettingsTab() {
                   <span className={'tag ' + (p.configured ? 'tag--ok' : 'tag--muted')}>{t(p.configured ? 'admin.ready' : data.env === 'staging' && p.name !== 'inbox' ? 'admin.prodOnly' : p.name === 'inbox' ? 'admin.stagingOnly' : 'admin.noKey')}</span></span>
                 <Checkbox checked={p.is_active} onChange={v => edit(p.name, {is_active: v})} label={t('admin.active')} />
                 <label className="provider-limit"><span>{t('admin.limit')}</span>
-                  <input className="inp" type="number" min={0} max={1000000} value={p.daily_limit} aria-label={t('admin.limitOf', {name: p.label})}
-                    onChange={e => edit(p.name, {daily_limit: Math.max(0, Number(e.target.value) || 0)})} /></label>
+                  <NumberField value={p.daily_limit} min={0} max={1000000} step={10} label={t('admin.limitOf', {name: p.label})}
+                    onChange={v => edit(p.name, {daily_limit: v})} testId={'limit-' + p.name} /></label>
                 <span className="provider-usage" title={`${p.used_today} z ${p.daily_limit}`}>
                   <progress className={'usage-bar' + (pct >= 90 ? ' is-high' : '')} value={pct} max={100} />
                   <span className="hint">{t('admin.usage', {used: p.used_today, limit: p.daily_limit})}</span>
@@ -85,8 +85,8 @@ export function MailSettingsTab() {
               <tr key={c.action_key}>
                 <td><strong>{ACTIONS.includes(c.action_key) ? t(`admin.action.${c.action_key}` as MessageKey) : c.action_key}</strong><div className="hint">{c.action_key}</div></td>
                 <td><Checkbox checked={c.enforce} onChange={v => editCd(c.action_key, {enforce: v})} label={t('admin.cd.on')} /></td>
-                <td><input className="inp admin-num" type="number" min={0} max={10080} value={Math.round(c.cooldown_seconds / 60)} aria-label={t('admin.cd.gapOf', {key: c.action_key})}
-                  onChange={e => editCd(c.action_key, {cooldown_seconds: Math.max(0, Math.min(10080, Number(e.target.value) || 0)) * 60})} /></td>
+                <td><NumberField value={Math.round(c.cooldown_seconds / 60)} min={0} max={10080} label={t('admin.cd.gapOf', {key: c.action_key})}
+                  onChange={v => editCd(c.action_key, {cooldown_seconds: v * 60})} /></td>
               </tr>
             ))}
           </tbody>

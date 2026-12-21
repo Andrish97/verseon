@@ -40,6 +40,29 @@ test('lista rozwijana: mysz, klawiatura, Escape', async ({page}) => {
   await expect(btn).toBeFocused();
 });
 
+test('pole liczbowe: przyciski, klawiatura, wpisywanie i granice', async ({page}) => {
+  await tab(page, 'Pola i wyszukiwanie');
+  const field = page.getByTestId('gallery-number');
+  const input = field.getByRole('spinbutton', {name: 'Liczba wersetów na slajdzie'});
+  await expect(input).toHaveValue('3');
+  await field.getByRole('button', {name: 'Więcej'}).click();
+  await expect(input).toHaveValue('4');
+  await input.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(input).toHaveValue('2');
+  await page.keyboard.press('PageUp');
+  await expect(input).toHaveValue('12');
+  await page.keyboard.press('Home');
+  await expect(input).toHaveValue('0');
+  await expect(field.getByRole('button', {name: 'Mniej'})).toBeDisabled();
+  await input.fill('9x9');
+  await expect(input).toHaveValue('99');
+  await input.blur();
+  await expect(input).toHaveValue('20');
+  await expect(input).toHaveAttribute('aria-valuenow', '20');
+});
+
 test('przełącznik i pole wyboru', async ({page}) => {
   await tab(page, 'Wybór');
   const toggle = page.getByTestId('gallery-toggle');
