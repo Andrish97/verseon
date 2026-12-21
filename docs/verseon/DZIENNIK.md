@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-21 · VO-022 · przypinanie wyjść w kolumnie
+
+Zasada właściciela: wyjście ma pinezkę w module Widoki i na karcie w kolumnie „Wyjścia”. Kolumna pokazuje tylko przypięte, cztery bez przewijania, dalsze z przewijaniem. Wyświetlanie nie zależy od przypięcia, a połączenie odbiornika to osobny stan. Zapis w [ui.md](ui.md) i [ADR-016](decyzje/016-kolumna-wyjscia.md). Kod bez zmian: pinezka powstanie z modułem Widoki.
+
 ## 2026-12-21 · menu kontekstowe, rejestr akcji, podpowiedzi i dymek
 
 Na polecenie właściciela własne menu kontekstowe w całym systemie według BaseExplorera Familijnej: rejestr akcji łączy przycisk, pozycję menu, skrót i podpowiedź. Menu otwiera prawy przycisk, klawisz Menu, Shift+F10 i przytrzymanie palcem (arkusz od dołu). Podpowiedzi w trzech odmianach, panel admina dostał tę samą warstwę zamiast dymków `title` przeglądarki. Dymek komunikatu przerobiony (ikona rodzaju, X przy błędzie) i przeniesiony do prawego dolnego rogu. Zasady jako wymóg w [ui.md](ui.md). Galeria `#/ui`: 24 testy e2e udane lokalnie (mysz, klawiatura, dotyk na tablecie), testy jednostkowe skrótów i rejestru. Kod startowy +4 kB gzip (107,4 z 110 kB). Zostaje przegląd pozostałych elementów natywnych.
