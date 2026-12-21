@@ -226,6 +226,11 @@ test('menu kontekstowe: pole tekstowe, link, puste miejsce bez menu, menu przy k
   await expect(menu.getByRole('menuitem', {name: /Wytnij/})).toHaveAttribute('aria-disabled', 'true');
   await menu.getByRole('menuitem', {name: /Zaznacz wszystko/}).click();
   expect(await input.evaluate((el: HTMLInputElement) => el.selectionEnd! - el.selectionStart!)).toBe('Pieśni'.length);
+  // Pole bez API zaznaczenia (email): zostaje menu przeglądarki, nasze się nie otwiera.
+  await page.evaluate(() => { const i = document.querySelector<HTMLInputElement>('[data-testid="demo-input"]')!; i.type = 'email'; });
+  await input.click({button: 'right'});
+  await expect(menu).toBeHidden();
+  await page.evaluate(() => { const i = document.querySelector<HTMLInputElement>('[data-testid="demo-input"]')!; i.type = 'text'; });
   await page.getByTestId('demo-link').click({button: 'right'});
   await expect(menu.getByRole('menuitem')).toHaveText([/Otwórz/, /Kopiuj link/]);
   await page.keyboard.press('Escape');

@@ -107,8 +107,12 @@ export function ContextMenuLayer() {
       if (menu.current?.contains(e.target as Node)) { e.preventDefault(); return; }
       if (e.shiftKey && e.button === 2) return; // furtka: menu przeglądarki
       const target = e.target as Element;
+      const touch = !!press || (e as PointerEvent).pointerType === 'touch';
+      // Systemowe menu edycji zostaje: na dotyku w każdym polu (uchwyty zaznaczenia), wszędzie w polach bez API
+      // zaznaczenia (email, number), w których nie da się odtworzyć zaznaczenia dla Wytnij, Kopiuj i Wklej.
+      if (editable(target) && (touch || !hasSelectionApi(target))) return;
       // Dotyk: menu otwiera nasze przytrzymanie; systemowe (Android) tylko połykamy.
-      if (press || (e as PointerEvent).pointerType === 'touch') { e.preventDefault(); return; }
+      if (touch) { e.preventDefault(); return; }
       e.preventDefault();
       // Klawisz Menu bez naszego keydown (np. system przekazał tylko contextmenu): punkt przy elemencie.
       if (e.button !== 2 && e.clientX === 0 && e.clientY === 0) { openAtElement(target); return; }
@@ -268,6 +272,13 @@ function fieldItems(field: HTMLElement, t: (k: 'ctx.cut' | 'ctx.copy' | 'ctx.pas
       if (input) input.select(); else document.execCommand('selectAll');
     }},
   ];
+}
+
+/** Pole z selectionStart (text, search, url, tel, password, textarea) albo contenteditable. */
+function hasSelectionApi(el: HTMLElement): boolean {
+  if (el instanceof HTMLTextAreaElement) return true;
+  if (!(el instanceof HTMLInputElement)) return el.isContentEditable;
+  try { return el.selectionStart !== null; } catch { return false; }
 }
 
 /** Kopiowanie do schowka: Clipboard API, a gdy go brak, ukryte pole i execCommand. */
