@@ -20,6 +20,8 @@ test('interfejs startuje bez konta i bez usług', async ({page}) => {
   await expect(page.getByTestId('channel')).toHaveCount(0);
   // Bez gumowego przewijania i odświeżania pociągnięciem w aplikacji; strona dokumentów zostaje zwykła.
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('none');
+  // Chrome rysuje paski przez ::-webkit-scrollbar; scrollbar-color (dla Firefoksa) by je wyłączył.
+  expect(await page.evaluate(() => getComputedStyle(document.body).scrollbarColor)).toBe('auto');
   await page.goto('/pl/');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('auto');
   expect(errors).toEqual([]);
