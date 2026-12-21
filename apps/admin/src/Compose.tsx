@@ -1,7 +1,7 @@
 // Nowa wiadomość albo odpowiedź w zgłoszeniu. Wysyłka od razu przez funkcję serwera (te same dostawcy co maile konta),
 // numer zgłoszenia trafia do tematu, Reply-To i nadawca to skrzynka wsparcia. Załączniki do 10 MB każdy, do 5 plików.
 import {useRef, useState} from 'react';
-import {Button, Field, Icon, Select, useI18n, useToast} from '@verseon/shared-ui';
+import {Button, Field, FileDrop, Select, useI18n, useToast} from '@verseon/shared-ui';
 import {LANG_LABELS} from '@verseon/i18n';
 import {type Uploaded, errorKey, post, uploadFile} from './api';
 
@@ -19,12 +19,11 @@ export function Compose({defaults, onCancel, onSent}: {defaults: ComposeDefaults
   const [files, setFiles] = useState<Uploaded[]>([]);
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const report = !!defaults.reportId;
 
-  const add = async (list: FileList | null) => {
-    if (!list?.length) return;
+  const add = async (list: File[]) => {
+    if (!list.length) return;
     setUploading(true);
     try {
       for (const file of [...list].slice(0, MAX_FILES - files.length)) {
@@ -34,7 +33,6 @@ export function Compose({defaults, onCancel, onSent}: {defaults: ComposeDefaults
       }
     } catch (e) { toast(t(errorKey(e)), 'error'); } finally {
       setUploading(false);
-      if (input.current) input.current.value = '';
     }
   };
   const send = async () => {
@@ -70,14 +68,8 @@ export function Compose({defaults, onCancel, onSent}: {defaults: ComposeDefaults
         <Field label={t('admin.compose.body')}>
           {({id}) => <textarea ref={area} id={id} className="inp compose-text" rows={12} spellCheck value={body} onChange={e => setBody(e.target.value)} data-testid="compose-body" />}
         </Field>
-        <div className="compose-files">
-          {files.map(f => (
-            <span key={f.path} className="att-chip"><span className="att-chip-open"><Icon name="paperclip" /><span className="att-chip-name">{f.name}</span></span>
-              <button type="button" className="btn-plain att-chip-dl" aria-label={t('admin.removeFile', {name: f.name})} onClick={() => setFiles(prev => prev.filter(x => x !== f))}><Icon name="close" /></button></span>
-          ))}
-          <input ref={input} type="file" multiple hidden onChange={e => void add(e.target.files)} data-testid="compose-file" />
-          {files.length < MAX_FILES && <Button icon="paperclip" size="sm" busy={uploading} onClick={() => input.current?.click()}>{t('admin.addFile')}</Button>}
-        </div>
+        <FileDrop files={files.map(f => ({id: f.path, name: f.name, size: f.size}))} max={MAX_FILES} busy={uploading} label={t('admin.addFile')}
+          onFiles={list => void add(list)} onRemove={id => setFiles(prev => prev.filter(x => x.path !== id))} testId="compose-file" />
       </div>
       <div className="compose-actions">
         <Button onClick={onCancel}>{t('admin.cancel')}</Button>

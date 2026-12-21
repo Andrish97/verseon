@@ -19,3 +19,4 @@ export {MenuList, type MenuItem as MenuListItem} from './menu-list';
 export {ContextMenuLayer, useContextMenu, copyText, LONG_PRESS_MS, type ContextItem, type SpellSource} from './context-menu';
 export {ActionButton, actionMenuItems, actionState, runAction, useActionShortcuts, type Action, type ActionState} from './actions';
 export {formatShortcut, formatAccelerator, matchShortcut, isMacPlatform, isContextMenuKey, shortcutsBlocked, type Shortcut} from './shortcuts';
+export {FileDrop, formatSize, type PickedFile} from './file-drop';

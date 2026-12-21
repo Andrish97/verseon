@@ -38,6 +38,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `Field`, `.inp` | Pole formularza | Etykieta, podpowiedź i błąd powiązane przez `aria` |
 | `.inp.code` | Krótki kod do wpisania (strona „Podłącz”) | Duże cyfry o stałej szerokości, wyśrodkowane; `inputMode="numeric"` |
 | `SearchField` | Filtrowanie listy | X czyści, Escape czyści |
+| `FileDrop` | Dodawanie plików (załączniki, później import pieśni, mediów, Biblii) | Okno wyboru plików otwiera system (jak przyciski okna: nie zastępujemy go), wokół wszystko nasze: przycisk „Dodaj plik”, pole do upuszczenia ze złotą ramką przy przeciąganiu (`data-drop`), lista z nazwą, rozmiarem i X, limit plików. Nigdy surowe `input type=file` |
 | `NumberField` | Liczba w granicach (limity, minuty) | Przyciski − i + po bokach (przytrzymanie powtarza), strzałki o krok, PageUp/PageDown o 10 kroków, Home/End do granic. Wpisuje się same cyfry, wartość spoza granic wraca do najbliższej. Zamiast `input type=number`, którego natywne strzałki są ukryte |
 | `Checkbox` | Włącz/wyłącz z opisem | |
 | `EmptyState` | Pusta lista albo widok w przygotowaniu | |

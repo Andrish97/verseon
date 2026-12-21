@@ -658,6 +658,24 @@
   }
   .inp:focus { border-color: var(--g-35); }
   /* Pole liczbowe (NumberField): − pole +, jedna ramka jak .inp; przyciski kroku w kolorze przycisków. */
+  /* Dodawanie plików (FileDrop): okno wyboru systemu, wokół nasze. Złota ramka, gdy nad polem są pliki. */
+  .file-drop { display: grid; gap: 8px; min-width: 0; }
+  .file-drop-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-md); transition: border-color var(--dur-fast), background-color var(--dur-fast); }
+  .file-drop[data-over] .file-drop-zone { border-color: var(--accent); border-style: solid; background: var(--g-10); }
+  .file-drop[aria-disabled="true"] .file-drop-zone { opacity: .6; }
+  .file-drop-hint { color: var(--text-muted); font-size: 12.5px; }
+  :where(:root[data-input=touch]) .file-drop-hint { display: none; }
+  .file-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .file-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-inset); }
+  .file-item[aria-busy="true"] { opacity: .6; }
+  .file-item > .ico { width: 16px; height: 16px; color: var(--text-muted); }
+  .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
+  .file-size { color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .file-remove { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); cursor: pointer; }
+  .file-remove .ico { width: 14px; height: 14px; }
+  @media (hover: hover) and (pointer: fine) { .file-remove:hover:not(:disabled) { color: var(--text); background: var(--w-8); } }
+  .file-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
   .num-field {
     --btn-tint: var(--w-8);
     display: inline-flex;

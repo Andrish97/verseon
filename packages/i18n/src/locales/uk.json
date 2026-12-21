@@ -628,5 +628,9 @@
   "account.desktop.signedIn": "Ви увійшли в цей застосунок.",
   "account.desktop.signedOut": "Застосунок працює без облікового запису. Увійдіть, щоб користуватися мережевими послугами.",
   "ctx.learn": "Додати до словника",
-  "ctx.noSuggestions": "Немає підказок"
+  "ctx.noSuggestions": "Немає підказок",
+  "ui.file.add": "Додати файл",
+  "ui.file.drop": "або перетягніть його сюди",
+  "ui.file.dropMany": "або перетягніть їх сюди",
+  "ui.file.remove": "Видалити {name}"
 }
