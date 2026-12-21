@@ -140,7 +140,8 @@ test('menu aplikacji z rejestru akcji: polskie napisy, tryby ze skrótami, bez n
   await app.evaluate(({Menu}) => Menu.getApplicationMenu()!.items.flatMap(s => s.submenu?.items ?? []).find(i => i.label === 'Widoki')!.click());
   await expect(win.getByTestId('ws-views')).toBeVisible();
   await win.getByTestId('ws-back').click();
-  await win.getByTestId('modes').getByText('Biblia').click();
+  await app.evaluate(({Menu}) => Menu.getApplicationMenu()!.items.flatMap(s => s.submenu?.items ?? []).find(i => i.label === 'Biblia')!.click());
+  await expect(win.getByTestId('modes')).toHaveAttribute('data-value', 'bible');
 });
 
 test('preload udostępnia ekrany i wersję', async () => {
