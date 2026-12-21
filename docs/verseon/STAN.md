@@ -1,6 +1,6 @@
 # Przekazanie · 2026-12-20
 
-**VO-020 · 2026-12-21.** Nowa ikona i materiały BuyCoffee na gałęzi `brand/verseon-icon-buycoffee` ([ADR-009](decyzje/009-wyglad.md)). Bez wdrożenia.
+**VO-020 · 2026-12-21.** Nowa ikona i materiały BuyCoffee w repozytorium ([ADR-009](decyzje/009-wyglad.md)). Bez wdrożenia.
 
 **Krok 8j.3 · Zoho i Brevo.** Na polecenie właściciela sprawdzić oba transporty bardzo oszczędnie, po jednej wiadomości. Po potwierdzeniu działania dalsze testy na atrapach.
 
