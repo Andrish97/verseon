@@ -331,6 +331,46 @@ test('bez natywnego przeciągania: link i upuszczenie na stronę zablokowane, po
   expect(await prevented('demo-input', 'drop')).toBe(false);
 });
 
+test('dodawanie plików: przycisk z oknem systemu, upuszczenie, lista z rozmiarem, usuwanie, limit', async ({page}) => {
+  await tab(page, 'Pola i wyszukiwanie');
+  const box = page.getByTestId('gallery-files');
+  await expect(box.getByRole('button', {name: 'Dodaj plik'})).toBeVisible();
+  await expect(box).toContainText('albo upuść je tutaj');
+  await box.getByTestId('gallery-files-input').setInputFiles([{name: 'pieśń.txt', mimeType: 'text/plain', buffer: Buffer.alloc(2048)}]);
+  await expect(box.getByRole('listitem')).toHaveText([/pieśń\.txt\s*2 kB/]);
+  // Upuszczenie: złota ramka nad polem, potem plik na liście.
+  const drop = async (type: string, name?: string) => box.evaluate((el, [type, name]) => {
+    const dt = new DataTransfer();
+    if (name) dt.items.add(new File(['x'.repeat(3 * 1024 * 1024)], name));
+    const zone = el.querySelector('.file-drop-zone')!;
+    const e = new DragEvent(type, {bubbles: true, cancelable: true, dataTransfer: dt});
+    zone.dispatchEvent(e);
+    return e.defaultPrevented;
+  }, [type, name] as const);
+  expect(await drop('dragenter', 'x')).toBe(true);
+  await expect(box).toHaveAttribute('data-over', 'true');
+  expect(await drop('drop', 'nagranie.mp3')).toBe(true);
+  await expect(box).not.toHaveAttribute('data-over');
+  await expect(box.getByRole('listitem')).toHaveCount(2);
+  await expect(box.getByRole('listitem').nth(1)).toContainText(/nagranie\.mp3\s*3 MB/);
+  await box.getByRole('button', {name: 'Usuń pieśń.txt'}).click();
+  await expect(box.getByRole('listitem')).toHaveText([/nagranie\.mp3/]);
+  // Limit 3: po trzecim pliku pole znika.
+  await box.getByTestId('gallery-files-input').setInputFiles([{name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a')}, {name: 'b.txt', mimeType: 'text/plain', buffer: Buffer.from('b')}]);
+  await expect(box.getByRole('listitem')).toHaveCount(3);
+  await expect(box.getByRole('button', {name: 'Dodaj plik'})).toHaveCount(0);
+  // Pełna lista: upuszczony plik nie trafia na listę, a przeglądarka go nie otwiera.
+  const full = await box.evaluate(el => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['x'], 'czwarty.txt'));
+    const e = new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dt});
+    el.querySelector('.file-list')!.dispatchEvent(e);
+    return e.defaultPrevented;
+  });
+  expect(full).toBe(true);
+  await expect(box.getByRole('listitem')).toHaveCount(3);
+});
+
 test('ikony z animacją: części i stany z rodzica', async ({page}) => {
   const row = page.getByTestId('gallery-anim');
   await expect(row.locator('svg[data-icon-animation]')).toHaveCount(5);

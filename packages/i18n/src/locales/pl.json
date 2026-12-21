@@ -628,5 +628,9 @@
   "account.desktop.signedIn": "Jesteś zalogowany w tej aplikacji.",
   "account.desktop.signedOut": "Aplikacja działa bez konta. Zaloguj się, żeby korzystać z usług sieciowych.",
   "ctx.learn": "Dodaj do słownika",
-  "ctx.noSuggestions": "Brak podpowiedzi"
+  "ctx.noSuggestions": "Brak podpowiedzi",
+  "ui.file.add": "Dodaj plik",
+  "ui.file.drop": "albo upuść go tutaj",
+  "ui.file.dropMany": "albo upuść je tutaj",
+  "ui.file.remove": "Usuń {name}"
 }

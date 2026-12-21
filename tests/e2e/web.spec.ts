@@ -54,3 +54,23 @@ test('pokazuje pracę bez internetu', async ({page, context}) => {
   await context.setOffline(false);
   await expect(page.getByTestId('network')).toHaveText('Połączono');
 });
+
+test.describe('dotyk (tablet)', () => {
+  test.use({hasTouch: true, viewport: {width: 1180, height: 820}});
+  test('napisy interfejsu bez zaznaczania przytrzymaniem, pola bez powiększania iPhone’a (ADR-009)', async ({page}) => {
+    await page.goto('/pl/app/');
+    await expect(page.getByTestId('app-topbar')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-input', 'touch');
+    expect(await page.evaluate(() => getComputedStyle(document.body).userSelect)).toBe('none');
+    // Pole wpisane w interfejs: zaznaczanie działa, tekst co najmniej 16 px.
+    const probe = await page.evaluate(() => {
+      const i = document.createElement('input');
+      i.className = 'inp sm';
+      document.querySelector('.ws-grid')!.append(i);
+      const cs = getComputedStyle(i);
+      return {select: cs.userSelect, size: parseFloat(cs.fontSize)};
+    });
+    expect(probe.select).toBe('text');
+    expect(probe.size).toBeGreaterThanOrEqual(16);
+  });
+});

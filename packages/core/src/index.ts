@@ -91,6 +91,11 @@ export interface DesktopBridge {
    */
   onSpellMenu(listener: (m: {x: number; y: number; word: string; suggestions: string[]}) => void): () => void;
   spellFix(word: string): void;
+  /**
+   * Powiadomienie systemu (ADR-009, zgoda właściciela 2026-12-21): tylko gdy okno aplikacji jest schowane albo nieaktywne,
+   * w języku aplikacji; kliknięcie przywraca okno. Zwraca false, gdy okno jest na wierzchu (wtedy nasz dymek).
+   */
+  notify(n: {title: string; body?: string}): Promise<boolean>;
   /** Wklejenie schowka do pola z fokusem przez system (menu kontekstowe; strona nie czyta schowka). */
   paste(): void;
   spellLearn(word: string): void;

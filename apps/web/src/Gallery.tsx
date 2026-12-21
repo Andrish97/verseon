@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import type {MessageKey} from '@verseon/i18n';
 import {SAMPLE_OUTPUTS} from '@verseon/core';
-import {ActionButton, Brand, Button, NumberField, actionMenuItems, useActionShortcuts, useContextMenu, type Action, Checkbox, Drawer, EmptyState, Field, Menu, Modal, OutputCard, SearchField, Select, TabsCard, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
+import {ActionButton, Brand, Button, FileDrop, NumberField, type PickedFile, actionMenuItems, useActionShortcuts, useContextMenu, type Action, Checkbox, Drawer, EmptyState, Field, Menu, Modal, OutputCard, SearchField, Select, TabsCard, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
 
 /** Galeria komponentów (#/ui): podgląd na żywo, sceny zrzutów i testy e2e działania. */
 export function Gallery() {
@@ -15,6 +15,7 @@ export function Gallery() {
   const [name, setName] = useState('');
   const [check, setCheck] = useState(true);
   const [count, setCount] = useState(3);
+  const [picked, setPicked] = useState<PickedFile[]>([]);
   const [modal, setModal] = useState<null | 'plain' | 'sheet'>(null);
   const [drawer, setDrawer] = useState(false);
   const [guard, setGuard] = useState(false);
@@ -64,6 +65,9 @@ export function Gallery() {
           {({id, describedBy, invalid}) => <input id={id} className="inp" value={name} aria-describedby={describedBy} aria-invalid={invalid} onChange={e => setName(e.target.value)} />}
         </Field>
         <NumberField value={count} onChange={setCount} min={0} max={20} label={t('gallery.number')} testId="gallery-number" />
+        <FileDrop files={picked} max={3} testId="gallery-files"
+          onFiles={list => setPicked(prev => [...prev, ...list.map(f => ({id: `${f.name}-${f.size}-${prev.length}`, name: f.name, size: f.size}))].slice(0, 3))}
+          onRemove={id => setPicked(prev => prev.filter(f => f.id !== id))} />
         <SearchField value={query} onChange={setQuery} testId="gallery-search" />
         {items.length ? <ul className="display-list" data-testid="gallery-results">{items.map(i => <li key={i.value}>{i.label}</li>)}</ul> : <EmptyState />}
       </section>

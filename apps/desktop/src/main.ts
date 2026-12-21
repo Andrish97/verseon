@@ -9,6 +9,7 @@ import {cleanupAssets} from './data/assets';
 import {SqlitePlanRepository} from './data/plans';
 import {LanHost} from './lan/host';
 import {menuTemplate, parseAppMenu, startTemplate} from './menu';
+import {notify} from './notify';
 import {askStartupError, startupErrorResponse, startupLang} from './startup-error';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
@@ -192,6 +193,7 @@ void app.whenReady().then(async () => {
     const langs = ['pl', 'en-US', 'uk'].filter(l => session.defaultSession.availableSpellCheckerLanguages.includes(l));
     if (langs.length) session.defaultSession.setSpellCheckerLanguages(langs);
   }
+  ipcMain.handle('notify', (_e, input: unknown) => notify(mainWindow, input));
   ipcMain.on('edit:paste', e => e.sender.paste());
   ipcMain.on('spell:fix', (e, word: unknown) => { if (typeof word === 'string' && word.length <= 100) e.sender.replaceMisspelling(word); });
   ipcMain.on('spell:learn', (e, word: unknown) => {
