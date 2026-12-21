@@ -4,8 +4,7 @@ import {BrowserWindow, dialog, nativeTheme} from 'electron';
  * Okno błędu startu (ADR-009): własne małe okno w stylu VerseOn zamiast systemowego okienka. Strona jest w tym
  * pliku (bez paczki interfejsu, bez skryptów), bo przy takim błędzie interfejs mógł się nie uruchomić. Przyciski to
  * odnośniki #retry, #folder i #close (strona z protokołu app://): proces główny czyta je z nawigacji i nigdzie nie przechodzi. Natywne okienko zostaje
- * tylko wtedy, gdy nie da się otworzyć nawet tego okna. Na macOS zamiast okna jest okienko systemu (decyzja
- * właściciela 2026-12-21: systemowe krótkie pytania tylko na Macu).
+ * tylko wtedy, gdy nie da się otworzyć nawet tego okna.
  */
 export type StartupChoice = 'retry' | 'folder' | 'close';
 
@@ -66,17 +65,6 @@ export function askStartupError(lang: StartupLang, detail: string, onFolder: () 
   const t = TEXTS[lang];
   currentPage = startupErrorHtml(lang, detail);
   const page = STARTUP_ERROR_URL;
-  // macOS: okienko systemu (decyzja właściciela 2026-12-21); „Pokaż folder” wraca do tego samego pytania.
-  if (process.platform === 'darwin') {
-    return (async () => {
-      for (;;) {
-        const {response} = await dialog.showMessageBox({type: 'error', message: t.title, detail: `${t.body}\n\n${detail}`,
-          buttons: [t.retry, t.close, t.folder], defaultId: 0, cancelId: 1, noLink: true});
-        if (response === 2) { onFolder(); continue; }
-        return response === 0 ? 'retry' : 'close';
-      }
-    })();
-  }
   return new Promise(resolve => {
     let done = false;
     let win: BrowserWindow | null = null;
@@ -115,16 +103,4 @@ export function askStartupError(lang: StartupLang, detail: string, onFolder: () 
     w.on('closed', () => finish('close'));
     void w.loadURL(page).catch(() => undefined);
   });
-}
-
-/** Sprawdza okienko z interfejsu (dane niezaufane): rodzaj, krótkie napisy. */
-export function parseMessageBox(v: unknown): {kind: 'confirm' | 'alert'; title: string; text?: string; ok: string; cancel?: string; danger?: boolean} | null {
-  if (!v || typeof v !== 'object') return null;
-  const r = v as Record<string, unknown>;
-  const str = (x: unknown, max: number) => typeof x === 'string' && x.length > 0 && x.length <= max;
-  if ((r.kind !== 'confirm' && r.kind !== 'alert') || !str(r.title, 200) || !str(r.ok, 40)) return null;
-  if (r.text !== undefined && !str(r.text, 2000)) return null;
-  if (r.kind === 'confirm' && !str(r.cancel, 40)) return null;
-  return {kind: r.kind, title: r.title as string, text: r.text as string | undefined, ok: r.ok as string,
-    cancel: r.kind === 'confirm' ? r.cancel as string : undefined, danger: r.danger === true};
 }

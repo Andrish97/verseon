@@ -188,23 +188,6 @@ test('pisownia tylko w długich polach; menu pola z systemowym słowem idzie prz
   await contact.close();
 });
 
-test('krótkie pytania: na macOS arkusz systemu, gdzie indziej nasze okno (decyzja 2026-12-21)', async () => {
-  const win = await app.firstWindow();
-  if (process.platform === 'darwin') {
-    // Arkusz systemu blokuje automat: podmiana showMessageBox zapisuje pytanie i wybiera pierwszy przycisk.
-    await app.evaluate(({dialog}) => {
-      const g = globalThis as {asked?: unknown[]};
-      g.asked = [];
-      dialog.showMessageBox = (async (...a: unknown[]) => { g.asked!.push(a[1]); return {response: 0, checkboxChecked: false}; }) as typeof dialog.showMessageBox;
-    });
-    expect(await win.evaluate(() => window.verseon!.messageBox({kind: 'confirm', title: 'Usunąć plan?', ok: 'Usuń', cancel: 'Anuluj', danger: true}))).toBe(true);
-    expect(await app.evaluate(() => (globalThis as {asked?: unknown[]}).asked)).toEqual([expect.objectContaining({message: 'Usunąć plan?', buttons: ['Usuń', 'Anuluj'], cancelId: 1, defaultId: 1})]);
-  } else {
-    await expect(win.evaluate(() => window.verseon!.messageBox({kind: 'alert', title: 'x', ok: 'OK'}))).rejects.toThrow(/Nieprawidłowe/);
-  }
-  await expect(win.evaluate(() => window.verseon!.messageBox({kind: 'prompt', title: 'x', ok: 'OK'} as never))).rejects.toThrow(/Nieprawidłowe/);
-});
-
 test('preload udostępnia ekrany i wersję', async () => {
   const win = await app.firstWindow();
   await expect(win.getByTestId('displays')).toContainText(/ekr\./);
@@ -306,8 +289,6 @@ test('serwer LAN tylko po włączeniu: kod z mostu, token przez sieć, odwołani
 });
 
 test('błąd danych przy starcie: własne okno w języku interfejsu, ponowienie po naprawie otwiera aplikację (ADR-009)', async () => {
-  // macOS: okienko systemu (decyzja właściciela 2026-12-21), którego automat nie kliknie.
-  test.skip(process.platform === 'darwin', 'na macOS systemowe okienko');
   await app.close();
   const broken = mkdtempSync(join(tmpdir(), 'verseon-e2e-broken-'));
   writeFileSync(join(broken, 'database'), 'plik zamiast katalogu bazy');
