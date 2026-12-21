@@ -51,6 +51,9 @@
     overscroll-behavior: none; /* gasi biały bounce */
     transition: opacity var(--dur-slow) ease-in;
   }
+  /* Bez gumowego przewijania i odświeżania pociągnięciem w aplikacji i panelu (ADR-009). Strony z dokumentami
+     zostają przy zachowaniu przeglądarki; przewijane listy mają własne odbicie (overscroll-behavior: contain). */
+  html:has(.ws-grid, .admin-bar), html[data-desktop] { overscroll-behavior: none; }
   /* Korzeń aplikacji React przedłuża kolumnę body: stopka (.footer, margin-top: auto) stoi na dole każdej krótkiej strony. */
   #root { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
   html[data-page-redirect] body { opacity: 0; pointer-events: none; }

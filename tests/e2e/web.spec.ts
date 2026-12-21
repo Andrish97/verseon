@@ -18,6 +18,10 @@ test('interfejs startuje bez konta i bez usług', async ({page}) => {
   await expect(page.getByTestId('app-topbar')).toBeVisible();
   await expect(page.getByTestId('app-topbar').locator('.brand')).toHaveCount(0);
   await expect(page.getByTestId('channel')).toHaveCount(0);
+  // Bez gumowego przewijania i odświeżania pociągnięciem w aplikacji; strona dokumentów zostaje zwykła.
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('none');
+  await page.goto('/pl/');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY)).toBe('auto');
   expect(errors).toEqual([]);
 });
 
